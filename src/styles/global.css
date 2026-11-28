@@ -1,23 +1,42 @@
 @import 'tailwindcss';
 
-@theme {
-  --color-paper: #FFF5EF;
-  --color-tile: #FFE8DC;
-  --color-ink: #854653;
-  --color-muted: #a67a85;
-  --color-line: #F8D5DC;
-  --color-pink: #F18BAA;
-  --color-pink-deep: #d9739a;
-  --color-pink-soft: #FDF0F4;
-  --color-pink-light: #F8D5DC;
-  --color-cream: #FFF5EF;
-  --color-peach: #FFE8DC;
-  --color-yellow: #FFD58B;
-  --color-rose: #854653;
-  --color-white: #FFFFFF;
+@font-face {
+  font-family: 'Chiicory';
+  src: url('/icons/Chiicory-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --font-display: 'Quicksand', system-ui, sans-serif;
-  --font-sans: 'Nunito', system-ui, sans-serif;
+@font-face {
+  font-family: 'New Icon Script';
+  src: url('/icons/New-Icon-Script.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --color-paper: #FFF3F3;
+  --color-tile: #FCE4E8;
+  --color-ink: #754354;
+  --color-muted: #A94E70;
+  --color-line: #F1C9D4;
+  --color-pink: #D96C91;
+  --color-pink-deep: #A94E70;
+  --color-pink-soft: #FCE4E8;
+  --color-pink-light: #F1C9D4;
+  --color-cream: #FFFAFA;
+  --color-peach: #FCE4E8;
+  --color-yellow: #E8C58A;
+  --color-rose: #754354;
+  --color-white: #FFFAFA;
+  --color-lavender: #D9C9E8;
+  --color-gold: #E8C58A;
+
+  --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Great Vibes', cursive;
+  --font-sans: 'Be Vietnam Pro', 'Nunito Sans', system-ui, sans-serif;
 }
 
 [data-fav-toggle].is-fav svg {
@@ -71,30 +90,56 @@ body.nav-open #nav-drawer {
   transform: translateX(0);
 }
 
-/* Hero gingham pattern */
-.hero-gingham {
-  background-image:
-    linear-gradient(45deg, rgba(241,139,170,0.08) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(241,139,170,0.08) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(241,139,170,0.08) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(241,139,170,0.08) 75%);
-  background-size: 20px 20px;
-  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+/* Hero dreamy gradient */
+.hero-dreamy {
+  background: linear-gradient(135deg, #FCE4E8 0%, #D9C9E8 40%, #FCE4E8 70%, #FFFAFA 100%);
+  position: relative;
+  overflow: hidden;
+}
+.hero-dreamy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(217,108,145,0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(217,201,232,0.3) 0%, transparent 50%);
+  pointer-events: none;
 }
 
 /* Floating animation */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes float-rotate {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-12px) rotate(3deg); }
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
 }
 .animate-float {
   animation: float 3s ease-in-out infinite;
 }
 .animate-float-slow {
-  animation: float 4s ease-in-out infinite;
+  animation: float 4.5s ease-in-out infinite;
 }
 .animate-float-delay {
   animation: float 3.5s ease-in-out 1s infinite;
+}
+.animate-float-rotate {
+  animation: float-rotate 4s ease-in-out infinite;
+}
+.animate-sparkle {
+  animation: sparkle 2s ease-in-out infinite;
+}
+.animate-sway {
+  animation: sway 3s ease-in-out infinite;
 }
 
 /* Heart pop animation */
@@ -105,4 +150,27 @@ body.nav-open #nav-drawer {
 }
 [data-fav-toggle].is-fav svg {
   animation: heart-pop 0.3s ease;
+}
+
+/* Ribbon decoration */
+.ribbon-decoration {
+  position: relative;
+}
+.ribbon-decoration::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+}
+
+/* Soft card shadow */
+.card-dreamy {
+  box-shadow: 0 4px 20px rgba(217,108,145,0.08), 0 1px 4px rgba(217,108,145,0.04);
+  transition: all 0.3s ease;
+}
+.card-dreamy:hover {
+  box-shadow: 0 8px 32px rgba(217,108,145,0.15), 0 2px 8px rgba(217,108,145,0.08);
+  transform: translateY(-2px);
 }

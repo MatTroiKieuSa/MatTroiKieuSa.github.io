@@ -1,13 +1,28 @@
 -- ============================================================
 -- Mặt Trời Kiêu Sa — Full Database Schema
 -- Run this in Supabase SQL Editor (Dashboard > SQL Editor)
+-- Safe to re-run: uses IF NOT EXISTS and DROP IF EXISTS
 -- ============================================================
+
+-- Drop existing policies to avoid conflicts on re-run
+do $$
+declare
+  r record;
+begin
+  for r in (
+    select policyname, tablename, schemaname
+    from pg_policies
+    where schemaname = 'public'
+  ) loop
+    execute format('drop policy if exists %I on %I.%I', r.policyname, r.schemaname, r.tablename);
+  end loop;
+end $$;
 
 -- ════════════════════════════════════════════════════════════
 -- 1. ADMIN PROFILES
 -- ════════════════════════════════════════════════════════════
 
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text,
   avatar_url text,
@@ -52,7 +67,7 @@ $$ language sql security definer stable;
 -- 2. CATEGORIES
 -- ════════════════════════════════════════════════════════════
 
-create table public.categories (
+create table if not exists public.categories (
   id uuid default gen_random_uuid() primary key,
   handle text unique not null,
   title text not null,
@@ -78,7 +93,7 @@ create policy "Admin can delete categories" on public.categories
 -- 3. PRODUCTS
 -- ════════════════════════════════════════════════════════════
 
-create table public.products (
+create table if not exists public.products (
   id uuid default gen_random_uuid() primary key,
   handle text unique not null,
   title text not null,
@@ -98,8 +113,8 @@ create table public.products (
   updated_at timestamptz default now()
 );
 
-create index idx_products_status on public.products(status);
-create index idx_products_handle on public.products(handle);
+create index if not exists idx_products_status on public.products(status);
+create index if not exists idx_products_handle on public.products(handle);
 
 alter table public.products enable row level security;
 
@@ -118,7 +133,7 @@ create policy "Admin can delete products" on public.products
 -- 4. STORE CONTENT (key-value for homepage sections)
 -- ════════════════════════════════════════════════════════════
 
-create table public.store_content (
+create table if not exists public.store_content (
   key text primary key,
   value jsonb not null default '{}',
   updated_at timestamptz default now()
@@ -136,7 +151,7 @@ create policy "Admin can insert store content" on public.store_content
 -- Default store content
 insert into public.store_content (key, value) values
   ('announcement', '{"text": "✨ Miễn phí ship từ 99K · 💝 Giảm 10% đơn đầu tiên", "enabled": true}'::jsonb),
-  ('hero', '{"title": "Mua xinh hơn cùng Mặt Trời Kiêu Sa 🎀", "subtitle": "Mỹ phẩm chính hãng, skincare, makeup và chăm sóc cá nhân. Giao hàng toàn quốc, đổi trả dễ dàng 💕", "cta_text": "Khám phá ngay →", "cta_link": "/collections/apparel", "badge": "✨ Miễn phí ship từ 99K", "promo_code": "XINHDEP", "promo_discount": "Giảm 10%"}'::jsonb),
+  ('hero', '{"title": "Tiệm của Mặt Trời Kiêu Sa 🎀", "subtitle": "Mỹ phẩm chính hãng, skincare, makeup và chăm sóc cá nhân. Giao hàng toàn quốc, đổi trả dễ dàng 💕", "cta_text": "Khám phá ngay →", "cta_link": "/collections/apparel", "badge": "✨ Miễn phí ship từ 99K", "promo_discount": "Giảm 5%"}'::jsonb),
   ('benefits', '[{"img": "/stickers/01-giao-hang-nhanh.png", "label": "Giao hàng nhanh chóng"}, {"img": "/stickers/02-thanh-toan-an-toan.png", "label": "Thanh toán an toàn"}, {"img": "/stickers/03-qua-tang-xinh-xan.png", "label": "Quà tặng xinh xắn"}, {"img": "/stickers/04-ho-tro-khach-hang.png", "label": "Hỗ trợ 24/7"}, {"img": "/stickers/05-doi-tra-linh-hoat.png", "label": "Đổi trả linh hoạt"}]'::jsonb),
   ('footer', '{"about": "Cửa hàng mỹ phẩm chính hãng, chăm sóc sắc đẹp cho bạn gái. Giao hàng toàn quốc 💕"}'::jsonb);
 
@@ -144,7 +159,7 @@ insert into public.store_content (key, value) values
 -- 5. SHOP REVIEWS (anonymous — no user_id required)
 -- ════════════════════════════════════════════════════════════
 
-create table public.shop_reviews (
+create table if not exists public.shop_reviews (
   id uuid default gen_random_uuid() primary key,
   display_name text not null default 'Khách hàng',
   rating smallint not null check (rating >= 1 and rating <= 5),
@@ -159,7 +174,7 @@ create table public.shop_reviews (
   updated_at timestamptz default now()
 );
 
-create index idx_shop_reviews_status on public.shop_reviews(status, created_at desc);
+create index if not exists idx_shop_reviews_status on public.shop_reviews(status, created_at desc);
 
 alter table public.shop_reviews enable row level security;
 
@@ -179,7 +194,7 @@ create policy "Admin can delete shop reviews" on public.shop_reviews
 -- 6. SHOP REVIEW REPLIES (admin only)
 -- ════════════════════════════════════════════════════════════
 
-create table public.shop_review_replies (
+create table if not exists public.shop_review_replies (
   id uuid default gen_random_uuid() primary key,
   review_id uuid not null references public.shop_reviews(id) on delete cascade,
   admin_id uuid not null references auth.users(id),
@@ -202,7 +217,7 @@ create policy "Admin can delete review replies" on public.shop_review_replies
 -- 7. SHOP REVIEW HELPFUL VOTES (anonymous, fingerprint-based)
 -- ════════════════════════════════════════════════════════════
 
-create table public.shop_review_helpful (
+create table if not exists public.shop_review_helpful (
   id uuid default gen_random_uuid() primary key,
   review_id uuid not null references public.shop_reviews(id) on delete cascade,
   fingerprint text not null,
@@ -239,7 +254,7 @@ create trigger on_shop_review_helpful_change
 -- 8. COMMUNITY POSTS (anonymous)
 -- ════════════════════════════════════════════════════════════
 
-create table public.community_posts (
+create table if not exists public.community_posts (
   id uuid default gen_random_uuid() primary key,
   display_name text not null default 'Khách',
   title text not null check (char_length(title) >= 3),
@@ -254,7 +269,7 @@ create table public.community_posts (
   updated_at timestamptz default now()
 );
 
-create index idx_community_posts_status on public.community_posts(status, created_at desc);
+create index if not exists idx_community_posts_status on public.community_posts(status, created_at desc);
 
 alter table public.community_posts enable row level security;
 
@@ -272,7 +287,7 @@ create policy "Admin can delete posts" on public.community_posts
 -- 9. COMMUNITY COMMENTS (anonymous)
 -- ════════════════════════════════════════════════════════════
 
-create table public.community_comments (
+create table if not exists public.community_comments (
   id uuid default gen_random_uuid() primary key,
   post_id uuid not null references public.community_posts(id) on delete cascade,
   display_name text not null default 'Khách',
@@ -283,7 +298,7 @@ create table public.community_comments (
   created_at timestamptz default now()
 );
 
-create index idx_community_comments_post on public.community_comments(post_id, created_at);
+create index if not exists idx_community_comments_post on public.community_comments(post_id, created_at);
 
 alter table public.community_comments enable row level security;
 
@@ -318,7 +333,7 @@ create trigger on_community_comment_change
 -- 10. COMMUNITY LIKES (anonymous, fingerprint-based)
 -- ════════════════════════════════════════════════════════════
 
-create table public.community_likes (
+create table if not exists public.community_likes (
   id uuid default gen_random_uuid() primary key,
   target_type text not null check (target_type in ('post', 'comment')),
   target_id uuid not null,
@@ -363,7 +378,7 @@ create trigger on_community_like_change
 -- 11. COMMUNITY REPORTS (anonymous)
 -- ════════════════════════════════════════════════════════════
 
-create table public.community_reports (
+create table if not exists public.community_reports (
   id uuid default gen_random_uuid() primary key,
   target_type text not null check (target_type in ('post', 'comment', 'review')),
   target_id uuid not null,
@@ -420,7 +435,7 @@ create policy "Admin can delete store content images" on storage.objects
 -- 13. RATE LIMITING TABLE (for Edge Functions)
 -- ════════════════════════════════════════════════════════════
 
-create table public.rate_limits (
+create table if not exists public.rate_limits (
   key text not null,
   window_start timestamptz not null,
   count int not null default 1,

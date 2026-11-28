@@ -16,12 +16,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const local = (url: string) => /^(?:[a-z][a-z+.-]*:|#|\/\/)/i.test(url) ? url : base + url.replace(/^\/+/, '');
 
 const navLinks = [
-  { label: 'Trang chủ', href: '/', icon: '🏠' },
-  { label: 'Skincare', href: '/collections/apparel', icon: '✨' },
-  { label: 'Makeup', href: '/collections/desk', icon: '💄' },
-  { label: 'Chăm sóc cá nhân', href: '/collections/coffee', icon: '🧴' },
-  { label: 'Cộng đồng', href: '/community', icon: '💬' },
-  { label: 'Sale', href: '/collections/apparel', icon: '🏷️' },
+  { label: 'Trang chủ', href: '/', icon: '♡' },
+  { label: 'Mỹ phẩm Hàn', href: '/collections/apparel', icon: '✦' },
+  { label: 'Hàng Trung', href: '/collections/desk', icon: '✦' },
+  { label: 'Mỹ phẩm thanh lý', href: '/collections/coffee', icon: '✦' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
@@ -51,32 +49,36 @@ const searchIndex = JSON.stringify(
     <meta name="description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
   </head>
   <body class="bg-paper font-sans text-ink antialiased" data-provider={providerName} data-search-index={searchIndex}>
 
     <!-- ── Announcement Bar ── -->
-    <div class="bg-gradient-to-r from-pink to-pink-deep text-white text-[12px] sm:text-[13px]">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
-        <div class="flex items-center gap-3 sm:gap-5">
-          <span>✨ Miễn phí ship từ 99K</span>
-          <span class="hidden sm:inline">💝 Giảm 10% đơn đầu tiên</span>
+    <div class="bg-cover bg-center bg-no-repeat text-white text-[11px] sm:text-[12px] tracking-wide" style={`background-image: url('${local('/icons/bg.jpg')}')`}>
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
+        <div class="flex items-center gap-4 sm:gap-6">
+          <span class="flex items-center gap-1.5"><img src={local('/icons/cat-with-pink-bow.png')} alt="" class="h-12 w-12 object-contain inline-block" /> Miễn phí ship từ 99K</span>
+          <span class="hidden sm:flex items-center gap-1.5">♡ Giảm 10% cho đơn đầu tiên ♡</span>
         </div>
-        <div class="flex items-center gap-3 sm:gap-5">
-          <a href="#" class="hover:underline underline-offset-2">Theo dõi đơn</a>
-          <a href="#" class="hover:underline underline-offset-2">Hỗ trợ</a>
-          <a href="#" class="hover:underline underline-offset-2 hidden sm:inline">Đăng nhập</a>
+        <div class="flex items-center gap-4 text-white/80">
+          <a href="#" class="hover:text-white transition">Theo dõi đơn</a>
+          <span class="text-white/30">|</span>
+          <a href="#" class="hover:text-white transition">Hỗ trợ</a>
+          <span class="text-white/30 hidden sm:inline">|</span>
+          <a href="#" class="hover:text-white transition hidden sm:inline">Đăng nhập</a>
         </div>
       </div>
     </div>
 
     <!-- ── Main Header ── -->
-    <header class="sticky top-0 z-40 bg-cream border-b border-line">
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-sm border-b border-line">
       <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:py-4">
         <!-- Logo -->
-        <a href={local('/')} class="flex items-center gap-2 shrink-0">
-          <span class="text-2xl">🎀</span>
-          <span class="font-display text-xl sm:text-2xl font-bold text-pink">Mặt Trời Kiêu Sa</span>
+        <a href={local('/')} class="flex items-center gap-2 shrink-0 group">
+          <img src={local('/icons/cat-with-pink-bow.png')} alt="" class="h-20 w-20 object-contain group-hover:animate-sway inline-block" />
+          <div class="flex flex-col leading-none">
+            <span class="font-script text-xl sm:text-2xl text-pink tracking-wide">Mặt Trời Kiêu Sa</span>
+          </div>
         </a>
 
         <!-- Search Bar (desktop) -->
@@ -154,22 +156,24 @@ const searchIndex = JSON.stringify(
       </div>
 
       <!-- Navigation Bar (desktop) -->
-      <nav class="hidden sm:block border-t border-line bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-center gap-1 px-4 py-2">
-          {navLinks.map((l) => (
-            <a
-              href={local(l.href)}
-              class:list={[
-                'flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold transition',
-                isActive(l.href)
-                  ? 'bg-pink text-white shadow-sm'
-                  : 'text-ink hover:bg-pink-soft',
-              ]}
-            >
-              <span class="text-[15px]">{l.icon}</span>
-              {l.label}
-            </a>
-          ))}
+      <nav class="hidden sm:block border-t border-line/50 bg-cream/50">
+        <div class="mx-auto flex max-w-7xl items-center justify-center px-4 py-2">
+          <div class="flex items-center gap-0.5 rounded-full bg-white border border-line/60 px-1.5 py-1 shadow-sm">
+            {navLinks.map((l) => (
+              <a
+                href={local(l.href)}
+                class:list={[
+                  'flex items-center gap-1.5 rounded-full px-5 py-2 text-[13px] font-semibold transition-all duration-200',
+                  isActive(l.href)
+                    ? 'bg-gradient-to-r from-pink to-pink-deep text-white shadow-md shadow-pink/20'
+                    : 'text-ink hover:bg-pink-soft hover:text-pink',
+                ]}
+              >
+                <span class="text-[12px]">{l.icon}</span>
+                {l.label}
+              </a>
+            ))}
+          </div>
         </div>
       </nav>
     </header>
@@ -179,44 +183,38 @@ const searchIndex = JSON.stringify(
     </main>
 
     <!-- ── Footer ── -->
-    <footer class="bg-pink-soft border-t border-line mt-10">
-      <div class="mx-auto max-w-7xl px-4 py-10 sm:py-14">
-        <div class="grid gap-8 sm:grid-cols-[1.3fr_1fr_1fr_1fr]">
-          <div>
-            <p class="flex items-center gap-2 font-display text-xl font-bold text-pink">
-              <span class="text-2xl">🎀</span> Mặt Trời Kiêu Sa
-            </p>
-            <p class="mt-3 max-w-[32ch] text-[14px] leading-relaxed text-muted">
-              Cửa hàng mỹ phẩm chính hãng, chăm sóc sắc đẹp cho bạn gái. Giao hàng toàn quốc 💕
-            </p>
-          </div>
-          <div>
-            <p class="font-semibold text-[15px]">Danh mục</p>
-            <ul class="mt-3 space-y-2 text-[14px] text-muted">
-              <li><a href={local('/collections/apparel')} class="hover:text-pink hover:underline underline-offset-4">Skincare</a></li>
-              <li><a href={local('/collections/desk')} class="hover:text-pink hover:underline underline-offset-4">Makeup</a></li>
-              <li><a href={local('/collections/coffee')} class="hover:text-pink hover:underline underline-offset-4">Chăm sóc cá nhân</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="font-semibold text-[15px]">Hỗ trợ</p>
-            <ul class="mt-3 space-y-2 text-[14px] text-muted">
-              <li><a href={local('/about')} class="hover:text-pink hover:underline underline-offset-4">Về chúng mình</a></li>
-              <li><a href={local('/contacts')} class="hover:text-pink hover:underline underline-offset-4">Liên hệ</a></li>
-              <li><a href={local('/faq')} class="hover:text-pink hover:underline underline-offset-4">FAQ</a></li>
-              <li><a href={local('/community')} class="hover:text-pink hover:underline underline-offset-4">Cộng đồng</a></li>
-            </ul>
-          </div>
-          <div>
-            <p class="font-semibold text-[15px]">Chính sách</p>
-            <ul class="mt-3 space-y-2 text-[14px] text-muted">
-              <li><a href={local('/privacy')} class="hover:text-pink hover:underline underline-offset-4">Chính sách bảo mật</a></li>
-              <li><a href={local('/terms')} class="hover:text-pink hover:underline underline-offset-4">Điều khoản</a></li>
-            </ul>
+    <footer class="relative bg-gradient-to-b from-pink-soft to-tile border-t border-line mt-10 overflow-hidden">
+      <!-- Ribbon decoration -->
+      <div class="absolute top-0 left-0 right-0 flex justify-center">
+        <div class="h-[2px] w-full bg-gradient-to-r from-transparent via-pink/40 to-transparent"></div>
+      </div>
+      <div class="mx-auto max-w-7xl px-4 py-12 sm:py-16 relative">
+        <div class="flex flex-col items-center text-center">
+          <p class="flex items-center gap-2">
+            <img src={local('/icons/cat-with-pink-bow.png')} alt="" class="h-20 w-20 object-contain" />
+            <span class="font-script text-2xl text-pink">Mặt Trời Kiêu Sa</span>
+          </p>
+          <p class="mt-4 max-w-[40ch] text-[13px] leading-relaxed text-muted">
+            Cửa hàng mỹ phẩm chính hãng, skincare, makeup, chăm sóc cá nhân. Giao hàng toàn quốc, đổi trả dễ dàng ♡
+          </p>
+          <div class="mt-5 flex items-center gap-3">
+            <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-line text-muted hover:text-pink hover:border-pink transition" aria-label="Facebook">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+            <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-line text-muted hover:text-pink hover:border-pink transition" aria-label="Instagram">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+            <a href="#" class="flex h-9 w-9 items-center justify-center rounded-full bg-white border border-line text-muted hover:text-pink hover:border-pink transition" aria-label="TikTok">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 0010.86 4.46V13a8.28 8.28 0 005.58 2.17V11.7a4.83 4.83 0 01-3.77-1.78V2h3.77v4.69z"/></svg>
+            </a>
           </div>
         </div>
-        <div class="mt-10 border-t border-line pt-6 text-center text-[13px] text-muted">
-          © 2026 Mặt Trời Kiêu Sa. Made with 💕
+        <div class="mt-12 border-t border-pink-light/50 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-muted">
+          <p>© 2026 Mặt Trời Kiêu Sa. All rights reserved ♡</p>
+          <div class="flex items-center gap-4">
+            <span>💳 Thanh toán an toàn</span>
+            <span>🚚 Giao hàng toàn quốc</span>
+          </div>
         </div>
       </div>
     </footer>
@@ -251,7 +249,7 @@ const searchIndex = JSON.stringify(
     <div id="nav-backdrop" class="fixed inset-0 z-40 bg-ink/40" aria-hidden="true"></div>
     <aside id="nav-drawer" class="fixed bottom-4 right-4 top-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl" aria-label="Menu">
       <div class="flex items-center justify-between border-b border-line px-5 py-4">
-        <span class="font-display text-xl font-bold text-pink">🎀 Menu</span>
+        <span class="font-display text-xl font-bold text-pink flex items-center gap-2"><img src={local('/icons/cat-with-pink-bow.png')} alt="" class="h-16 w-16 object-contain" /> Menu</span>
         <div class="flex items-center gap-1">
           <a href={local('/favorites')} class="rounded-full p-2 text-ink hover:bg-pink-soft" aria-label="Yêu thích">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

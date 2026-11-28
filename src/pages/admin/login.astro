@@ -21,20 +21,10 @@ import '../../styles/global.css';
       </div>
 
       <div class="mt-8 space-y-4" data-login>
-        <button data-google-login class="flex w-full items-center justify-center gap-3 rounded-full border-2 border-line py-3 text-[14px] font-semibold transition hover:border-pink hover:shadow-sm">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-          Đăng nhập bằng Google
-        </button>
-
-        <div class="relative flex items-center gap-3">
-          <div class="flex-1 border-t border-line"></div>
-          <span class="text-[12px] text-muted">hoặc</span>
-          <div class="flex-1 border-t border-line"></div>
-        </div>
-
-        <input data-email type="email" placeholder="Email admin" class="w-full rounded-full border-2 border-line px-5 py-3 text-[14px] outline-none focus:border-pink" />
-        <button data-email-login class="w-full rounded-full bg-pink py-3 text-[14px] font-bold text-white hover:bg-pink-deep transition">
-          Gửi link đăng nhập
+        <input data-email type="email" placeholder="Email" class="w-full rounded-full border-2 border-line px-5 py-3 text-[14px] outline-none focus:border-pink" />
+        <input data-password type="password" placeholder="Mật khẩu" class="w-full rounded-full border-2 border-line px-5 py-3 text-[14px] outline-none focus:border-pink" />
+        <button data-login-btn class="w-full rounded-full bg-pink py-3 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">
+          Đăng nhập
         </button>
         <p data-msg class="hidden text-center text-[13px]"></p>
       </div>
@@ -60,34 +50,31 @@ import '../../styles/global.css';
         }
       }
 
-      // Google login
-      document.querySelector('[data-google-login]')?.addEventListener('click', async () => {
-        await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: window.location.origin + base + 'admin' }
-        });
+      // Email + password login
+      document.querySelector('[data-login-btn]')?.addEventListener('click', async () => {
+        const email = (document.querySelector<HTMLInputElement>('[data-email]'))!.value.trim();
+        const password = (document.querySelector<HTMLInputElement>('[data-password]'))!.value;
+        const msg = document.querySelector<HTMLElement>('[data-msg]')!;
+        const btn = document.querySelector<HTMLButtonElement>('[data-login-btn]')!;
+        if (!email || !password) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Đang đăng nhập...';
+        msg.classList.add('hidden');
+
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          msg.classList.remove('hidden');
+          msg.textContent = '❌ ' + error.message;
+          msg.className = 'text-center text-[13px] text-pink';
+        }
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
       });
 
-      // Email magic link
-      document.querySelector('[data-email-login]')?.addEventListener('click', async () => {
-        const email = (document.querySelector<HTMLInputElement>('[data-email]'))!.value.trim();
-        const msg = document.querySelector<HTMLElement>('[data-msg]')!;
-        if (!email) return;
-        msg.classList.remove('hidden');
-        msg.textContent = 'Đang gửi...';
-        msg.className = 'text-center text-[13px] text-muted';
-
-        const { error } = await supabase.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: window.location.origin + base + 'admin' }
-        });
-        if (error) {
-          msg.textContent = 'Lỗi: ' + error.message;
-          msg.className = 'text-center text-[13px] text-pink';
-        } else {
-          msg.textContent = '✅ Đã gửi link đăng nhập! Kiểm tra email.';
-          msg.className = 'text-center text-[13px] text-green-600';
-        }
+      // Enter key to submit
+      document.querySelector('[data-password]')?.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key === 'Enter') document.querySelector<HTMLButtonElement>('[data-login-btn]')?.click();
       });
 
       supabase.auth.onAuthStateChange(() => checkSession());
