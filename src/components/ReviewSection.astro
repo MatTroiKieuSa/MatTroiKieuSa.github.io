@@ -1,0 +1,505 @@
+---
+/**
+ * Shop Review Section — anonymous reviews (no login required).
+ * Displayed on the homepage or a dedicated reviews page.
+ */
+---
+
+<section class="mx-auto max-w-6xl px-5 py-8 sm:py-14" id="reviews" data-review-section>
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <h2 class="font-display text-2xl font-bold text-rose">
+      ⭐ Khách hàng nói gì về Mặt Trời Kiêu Sa
+    </h2>
+    <button data-review-write-btn class="rounded-full bg-pink px-6 py-2.5 text-[14px] font-bold text-white shadow-lg shadow-pink/20 transition hover:bg-pink-deep">
+      ✍️ Viết đánh giá
+    </button>
+  </div>
+
+  <!-- Summary Stats -->
+  <div data-review-summary class="mb-8 rounded-2xl border-2 border-pink-light bg-white p-6">
+    <div class="flex flex-col sm:flex-row gap-6 sm:gap-10 items-center sm:items-start">
+      <div class="text-center shrink-0">
+        <p data-avg-rating class="text-5xl font-bold text-pink">—</p>
+        <div data-avg-stars class="mt-1 flex justify-center gap-0.5 text-yellow">★★★★★</div>
+        <p class="mt-1 text-[13px] text-muted"><span data-total-reviews>0</span> đánh giá</p>
+      </div>
+      <div class="flex-1 w-full space-y-2">
+        {[5, 4, 3, 2, 1].map((s) => (
+          <button data-filter-star={s} class="flex w-full items-center gap-3 group hover:opacity-80 transition">
+            <span class="w-8 text-right text-[13px] font-semibold">{s} ★</span>
+            <div class="flex-1 h-3 rounded-full bg-pink-soft overflow-hidden">
+              <div data-bar-star={s} class="h-full rounded-full bg-yellow transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span data-count-star={s} class="w-8 text-[13px] text-muted">0</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sort/Filter -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex gap-2 overflow-x-auto">
+      <button data-filter-star="all" class="shrink-0 rounded-full border-2 border-pink bg-pink text-white px-3.5 py-1.5 text-[13px] font-semibold transition">Tất cả</button>
+      {[5, 4, 3, 2, 1].map((s) => (
+        <button data-filter-star={s} class="shrink-0 rounded-full border-2 border-line px-3.5 py-1.5 text-[13px] font-semibold transition hover:border-pink">{s}★</button>
+      ))}
+    </div>
+    <select data-review-sort class="rounded-full border-2 border-line bg-white px-4 py-2 text-[13px] font-medium outline-none focus:border-pink">
+      <option value="newest">Mới nhất</option>
+      <option value="oldest">Cũ nhất</option>
+      <option value="helpful">Hữu ích nhất</option>
+    </select>
+  </div>
+
+  <!-- Reviews List -->
+  <div data-review-list class="space-y-4"></div>
+  <div data-review-empty class="hidden rounded-2xl border-2 border-dashed border-pink-light py-16 text-center">
+    <span class="text-5xl">📝</span>
+    <p class="mt-4 text-[16px] font-semibold text-rose">Chưa có đánh giá nào</p>
+    <p class="mt-2 text-[14px] text-muted">Hãy là người đầu tiên đánh giá cửa hàng!</p>
+  </div>
+  <div data-review-loading class="py-16 text-center">
+    <span class="inline-block animate-spin text-3xl">🌸</span>
+    <p class="mt-3 text-[14px] text-muted">Đang tải đánh giá...</p>
+  </div>
+  <div class="mt-6 text-center">
+    <button data-review-more class="hidden rounded-full border-2 border-pink px-8 py-2.5 text-[14px] font-semibold text-pink transition hover:bg-pink hover:text-white">
+      Xem thêm đánh giá
+    </button>
+  </div>
+
+  <!-- ── Write Review Modal (anonymous) ── -->
+  <div data-review-modal class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-ink/50" data-modal-close></div>
+    <div class="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-display text-xl font-bold text-rose">✍️ Viết đánh giá</h3>
+        <button data-modal-close class="rounded-full p-2 text-muted hover:text-ink hover:bg-pink-soft">✕</button>
+      </div>
+
+      <form data-review-form class="space-y-5">
+        <!-- Display name -->
+        <div>
+          <label class="text-[14px] font-semibold">Tên hiển thị</label>
+          <input name="display_name" type="text" maxlength="50" placeholder="Khách hàng (tùy chọn)" class="mt-1.5 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+        </div>
+
+        <!-- Star picker -->
+        <div>
+          <label class="text-[14px] font-semibold">Đánh giá của bạn *</label>
+          <div data-star-picker class="mt-2 flex gap-1">
+            {[1,2,3,4,5].map((s) => (
+              <button type="button" data-star-val={s} class="text-3xl text-pink-light transition hover:scale-110 hover:text-yellow">★</button>
+            ))}
+          </div>
+          <input type="hidden" name="rating" value="0" data-rating-input />
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label class="text-[14px] font-semibold">Tiêu đề (tùy chọn)</label>
+          <input name="title" type="text" maxlength="100" placeholder="Tóm tắt ngắn..." class="mt-1.5 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+        </div>
+
+        <!-- Content -->
+        <div>
+          <label class="text-[14px] font-semibold">Nội dung đánh giá *</label>
+          <textarea name="content" rows="4" minlength="10" maxlength="2000" required placeholder="Chia sẻ trải nghiệm mua hàng của bạn..." class="mt-1.5 w-full resize-none rounded-xl border-2 border-line px-4 py-3 text-[14px] outline-none focus:border-pink"></textarea>
+          <p class="mt-1 text-right text-[12px] text-muted"><span data-char-count>0</span>/2000</p>
+        </div>
+
+        <!-- Images -->
+        <div>
+          <label class="text-[14px] font-semibold">Ảnh (tối đa 3)</label>
+          <div class="mt-2 flex gap-3 flex-wrap">
+            <label class="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-pink-light text-pink transition hover:border-pink hover:bg-pink-soft">
+              <span class="text-xl">📷</span>
+              <span class="text-[11px] font-semibold">Thêm ảnh</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" data-image-input />
+            </label>
+            <div data-image-preview class="flex gap-3 flex-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Turnstile -->
+        <div data-turnstile-container class="flex justify-center"></div>
+
+        <!-- Submit -->
+        <button type="submit" data-submit-review class="w-full rounded-full bg-pink py-3.5 text-[15px] font-bold text-white shadow-lg shadow-pink/20 transition hover:bg-pink-deep disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          Gửi đánh giá
+        </button>
+        <p data-form-msg class="hidden text-center text-[13px]"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<script>
+  import { supabase } from '../lib/supabase';
+
+  const section = document.querySelector<HTMLElement>('[data-review-section]')!;
+  const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
+  const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+  const PER_PAGE = 5;
+  let currentPage = 0;
+  let currentFilter: number | null = null;
+  let currentSort = 'newest';
+  let allReviews: any[] = [];
+  let turnstileToken: string | null = null;
+
+  const reviewList = section.querySelector<HTMLElement>('[data-review-list]')!;
+  const reviewEmpty = section.querySelector<HTMLElement>('[data-review-empty]')!;
+  const reviewLoading = section.querySelector<HTMLElement>('[data-review-loading]')!;
+  const moreBtn = section.querySelector<HTMLButtonElement>('[data-review-more]')!;
+  const modal = section.querySelector<HTMLElement>('[data-review-modal]')!;
+  const form = section.querySelector<HTMLFormElement>('[data-review-form]')!;
+  const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-review]')!;
+
+  // ── Fingerprint (simple browser hash) ──
+  function getFingerprint(): string {
+    const nav = navigator;
+    const raw = [nav.userAgent, nav.language, screen.width, screen.height, new Date().getTimezoneOffset()].join('|');
+    let hash = 0;
+    for (let i = 0; i < raw.length; i++) { hash = ((hash << 5) - hash) + raw.charCodeAt(i); hash |= 0; }
+    return 'fp_' + Math.abs(hash).toString(36);
+  }
+
+  // ── Modal ──
+  function openModal() {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+    renderTurnstile();
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+  section.querySelector('[data-review-write-btn]')?.addEventListener('click', openModal);
+  modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', closeModal));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── Turnstile ──
+  function renderTurnstile() {
+    const container = modal.querySelector<HTMLElement>('[data-turnstile-container]')!;
+    if (container.children.length > 0) return;
+    if (!(window as any).turnstile) {
+      setTimeout(renderTurnstile, 500);
+      return;
+    }
+    (window as any).turnstile.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: (token: string) => {
+        turnstileToken = token;
+        submitBtn.disabled = false;
+      },
+      'expired-callback': () => {
+        turnstileToken = null;
+        submitBtn.disabled = true;
+      },
+    });
+  }
+
+  // ── Star picker ──
+  const starPicker = form.querySelector('[data-star-picker]')!;
+  const ratingInput = form.querySelector<HTMLInputElement>('[data-rating-input]')!;
+  let selectedRating = 0;
+
+  starPicker.querySelectorAll<HTMLButtonElement>('[data-star-val]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedRating = Number(btn.dataset.starVal);
+      ratingInput.value = String(selectedRating);
+      updateStars();
+    });
+    btn.addEventListener('mouseenter', () => highlightStars(Number(btn.dataset.starVal)));
+  });
+  starPicker.addEventListener('mouseleave', () => updateStars());
+
+  function highlightStars(n: number) {
+    starPicker.querySelectorAll<HTMLElement>('[data-star-val]').forEach(b => {
+      const v = Number(b.dataset.starVal);
+      b.classList.toggle('text-yellow', v <= n);
+      b.classList.toggle('text-pink-light', v > n);
+    });
+  }
+  function updateStars() { highlightStars(selectedRating); }
+
+  // ── Char count ──
+  const contentArea = form.querySelector<HTMLTextAreaElement>('[name="content"]')!;
+  const charCount = form.querySelector<HTMLElement>('[data-char-count]')!;
+  contentArea.addEventListener('input', () => { charCount.textContent = String(contentArea.value.length); });
+
+  // ── Image preview ──
+  const imageInput = form.querySelector<HTMLInputElement>('[data-image-input]')!;
+  const imagePreview = form.querySelector<HTMLElement>('[data-image-preview]')!;
+  let selectedFiles: File[] = [];
+
+  imageInput.addEventListener('change', () => {
+    const files = Array.from(imageInput.files || []).slice(0, 3 - selectedFiles.length);
+    for (const f of files) {
+      if (f.size > 5 * 1024 * 1024) { alert('Ảnh tối đa 5MB'); continue; }
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) { alert('Chỉ hỗ trợ JPG, PNG, WebP'); continue; }
+      selectedFiles.push(f);
+    }
+    renderPreviews();
+    imageInput.value = '';
+  });
+
+  function renderPreviews() {
+    imagePreview.innerHTML = selectedFiles.map((f, i) => `
+      <div class="relative h-20 w-20 rounded-xl overflow-hidden border-2 border-pink-light">
+        <img src="${URL.createObjectURL(f)}" alt="" class="h-full w-full object-cover" />
+        <button type="button" data-remove-img="${i}" class="absolute -right-1 -top-1 rounded-full bg-pink px-1.5 text-[11px] font-bold text-white shadow">✕</button>
+      </div>
+    `).join('');
+    imagePreview.querySelectorAll<HTMLElement>('[data-remove-img]').forEach(btn => {
+      btn.addEventListener('click', () => { selectedFiles.splice(Number(btn.dataset.removeImg), 1); renderPreviews(); });
+    });
+  }
+
+  // ── Upload images via Edge Function ──
+  async function uploadImages(): Promise<string[]> {
+    const urls: string[] = [];
+    for (const file of selectedFiles) {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('turnstile_token', turnstileToken || '');
+      fd.append('bucket', 'user-uploads');
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/upload-image`, { method: 'POST', body: fd });
+      const json = await res.json();
+      if (json.url) urls.push(json.url);
+    }
+    return urls;
+  }
+
+  // ── Submit ──
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (selectedRating === 0) { alert('Vui lòng chọn số sao!'); return; }
+    if (!turnstileToken) { alert('Vui lòng hoàn thành xác minh CAPTCHA'); return; }
+
+    const msg = form.querySelector<HTMLElement>('[data-form-msg]')!;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang gửi...';
+
+    try {
+      const imageUrls = await uploadImages();
+      const formData = new FormData(form);
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/submit-review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          turnstile_token: turnstileToken,
+          display_name: formData.get('display_name') || 'Khách hàng',
+          rating: selectedRating,
+          title: formData.get('title') || null,
+          content: formData.get('content'),
+          images: imageUrls,
+          fingerprint: getFingerprint(),
+        }),
+      });
+
+      const result = await res.json();
+      if (!res.ok) throw new Error(result.error || 'Lỗi gửi đánh giá');
+
+      msg.classList.remove('hidden');
+      msg.textContent = '✅ Đánh giá đã được gửi! Đang chờ duyệt.';
+      msg.className = 'text-center text-[13px] text-green-600';
+      form.reset();
+      selectedRating = 0;
+      selectedFiles = [];
+      renderPreviews();
+      updateStars();
+      charCount.textContent = '0';
+      setTimeout(() => { closeModal(); msg.classList.add('hidden'); }, 2500);
+    } catch (err: any) {
+      msg.classList.remove('hidden');
+      msg.textContent = '❌ ' + (err.message || 'Không thể gửi đánh giá');
+      msg.className = 'text-center text-[13px] text-pink';
+    }
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Gửi đánh giá';
+  });
+
+  // ── Load reviews ──
+  async function loadReviews() {
+    reviewLoading.classList.remove('hidden');
+    reviewList.innerHTML = '';
+
+    let query = supabase
+      .from('shop_reviews')
+      .select('*, shop_review_replies(*)')
+      .eq('status', 'published');
+
+    if (currentFilter) query = query.eq('rating', currentFilter);
+    if (currentSort === 'newest') query = query.order('created_at', { ascending: false });
+    else if (currentSort === 'oldest') query = query.order('created_at', { ascending: true });
+    else if (currentSort === 'helpful') query = query.order('helpful_count', { ascending: false });
+
+    const { data, error } = await query;
+    reviewLoading.classList.add('hidden');
+
+    if (error) {
+      reviewList.innerHTML = `<p class="py-8 text-center text-[14px] text-muted">Không thể tải đánh giá.</p>`;
+      return;
+    }
+
+    allReviews = data || [];
+    currentPage = 0;
+    renderSummary();
+    renderPage();
+  }
+
+  function renderSummary() {
+    // For summary, load all published reviews (unfiltered)
+    supabase.from('shop_reviews').select('rating').eq('status', 'published').then(({ data }) => {
+      const reviews = data || [];
+      const total = reviews.length;
+      const avg = total ? (reviews.reduce((s: number, r: any) => s + r.rating, 0) / total).toFixed(1) : '—';
+
+      section.querySelector('[data-avg-rating]')!.textContent = String(avg);
+      section.querySelector('[data-total-reviews]')!.textContent = String(total);
+
+      const avgNum = Number(avg) || 0;
+      section.querySelector('[data-avg-stars]')!.innerHTML = [1,2,3,4,5].map(s =>
+        `<span class="${s <= Math.round(avgNum) ? 'text-yellow' : 'text-pink-light'}">★</span>`
+      ).join('');
+
+      for (let s = 1; s <= 5; s++) {
+        const count = reviews.filter((r: any) => r.rating === s).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const bar = section.querySelector<HTMLElement>(`[data-bar-star="${s}"]`);
+        const countEl = section.querySelector<HTMLElement>(`[data-count-star="${s}"]`);
+        if (bar) bar.style.width = pct + '%';
+        if (countEl) countEl.textContent = String(count);
+      }
+    });
+  }
+
+  function renderPage() {
+    const end = (currentPage + 1) * PER_PAGE;
+    const visible = allReviews.slice(0, end);
+
+    reviewEmpty.classList.toggle('hidden', allReviews.length > 0);
+    moreBtn.classList.toggle('hidden', end >= allReviews.length);
+
+    reviewList.innerHTML = visible.map(reviewCard).join('');
+
+    // Bind helpful buttons
+    reviewList.querySelectorAll<HTMLElement>('[data-helpful-btn]').forEach(btn => {
+      btn.addEventListener('click', () => toggleHelpful(btn.dataset.helpfulBtn!));
+    });
+
+    // Image lightbox
+    reviewList.querySelectorAll<HTMLElement>('[data-review-img]').forEach(img => {
+      img.addEventListener('click', () => {
+        const lb = document.createElement('div');
+        lb.className = 'fixed inset-0 z-[80] flex items-center justify-center bg-ink/80 cursor-pointer';
+        lb.innerHTML = `<img src="${(img as HTMLImageElement).src}" class="max-h-[85vh] max-w-[90vw] rounded-xl object-contain shadow-2xl" />`;
+        lb.addEventListener('click', () => lb.remove());
+        document.body.appendChild(lb);
+      });
+    });
+  }
+
+  function escapeHtml(s: string) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function reviewCard(r: any) {
+    const date = new Date(r.created_at).toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const stars = '★'.repeat(r.rating) + `<span class="text-pink-light">${'★'.repeat(5 - r.rating)}</span>`;
+    const reply = r.shop_review_replies?.[0];
+    const fp = getFingerprint();
+    const voted = localStorage.getItem(`helpful:${r.id}`);
+
+    return `
+      <div class="rounded-2xl border-2 border-pink-light bg-white p-5 transition hover:border-pink/50">
+        <div class="flex items-start gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-pink-soft text-[15px] font-bold text-pink shrink-0">
+            ${(r.display_name || 'K')[0].toUpperCase()}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[14px] font-semibold">${escapeHtml(r.display_name || 'Khách hàng')}</span>
+              <span class="text-[12px] text-muted">${date}</span>
+            </div>
+            <div class="mt-1 text-[16px] text-yellow">${stars}</div>
+          </div>
+        </div>
+        ${r.title ? `<h4 class="mt-3 text-[15px] font-semibold">${escapeHtml(r.title)}</h4>` : ''}
+        <p class="mt-2 text-[14px] leading-relaxed text-muted">${escapeHtml(r.content)}</p>
+        ${r.images?.length ? `
+          <div class="mt-3 flex gap-2 flex-wrap">
+            ${r.images.map((src: string) => `
+              <img data-review-img src="${src}" alt="Review" class="h-20 w-20 cursor-pointer rounded-xl border border-line object-cover transition hover:opacity-80" />
+            `).join('')}
+          </div>
+        ` : ''}
+        ${reply ? `
+          <div class="mt-4 rounded-xl bg-pink-soft p-4">
+            <p class="text-[12px] font-bold text-pink">🎀 Phản hồi từ cửa hàng</p>
+            <p class="mt-1 text-[13px] text-muted">${escapeHtml(reply.content)}</p>
+          </div>
+        ` : ''}
+        <div class="mt-3">
+          <button data-helpful-btn="${r.id}" class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition ${voted ? 'bg-pink text-white' : 'text-muted hover:bg-pink-soft hover:text-pink'}">
+            👍 Hữu ích${r.helpful_count > 0 ? ` (${r.helpful_count})` : ''}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function toggleHelpful(reviewId: string) {
+    const key = `helpful:${reviewId}`;
+    if (localStorage.getItem(key)) return; // Already voted
+
+    const fp = getFingerprint();
+    const { error } = await supabase.from('shop_review_helpful').insert({
+      review_id: reviewId,
+      fingerprint: fp,
+    });
+
+    if (!error) {
+      localStorage.setItem(key, '1');
+      loadReviews();
+    }
+  }
+
+  // ── Filters ──
+  section.querySelectorAll<HTMLElement>('[data-filter-star]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.filterStar;
+      currentFilter = val === 'all' ? null : Number(val);
+      section.querySelectorAll<HTMLElement>('[data-filter-star]').forEach(b => {
+        const isActive = b.dataset.filterStar === val;
+        b.classList.toggle('border-pink', isActive);
+        b.classList.toggle('bg-pink', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('border-line', !isActive);
+      });
+      loadReviews();
+    });
+  });
+
+  // Sort
+  section.querySelector<HTMLSelectElement>('[data-review-sort]')?.addEventListener('change', (e) => {
+    currentSort = (e.target as HTMLSelectElement).value;
+    loadReviews();
+  });
+
+  // Load more
+  moreBtn.addEventListener('click', () => { currentPage++; renderPage(); });
+
+  // ── Init ──
+  loadReviews();
+</script>

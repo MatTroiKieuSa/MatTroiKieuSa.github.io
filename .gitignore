@@ -12,3 +12,4 @@ npm-debug.log*
 # macOS
 .DS_Store
 token-webbanhang.txt
+credentials-local.txt

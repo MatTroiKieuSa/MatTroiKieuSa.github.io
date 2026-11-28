@@ -1,80 +1,34 @@
 @import 'tailwindcss';
 
-/* ── njX Shop design tokens ─────────────────────────────────────
-   Paper-cool background + ink text + pine green brand accent.
-   Headlines: Bricolage Grotesque · UI/body: Inter (see Layout head). */
 @theme {
-  --color-paper: #FFF5E1;
-  --color-tile: #eceae4;
-  --color-ink: #191817;
-  --color-muted: #6b6862;
-  --color-line: #dad7ce;
-  --color-pine: #1e4d3b;
-  --color-pine-deep: #143728;
-  --color-pine-soft: #e4ece7;
+  --color-paper: #FFF5EF;
+  --color-tile: #FFE8DC;
+  --color-ink: #854653;
+  --color-muted: #a67a85;
+  --color-line: #F8D5DC;
+  --color-pink: #F18BAA;
+  --color-pink-deep: #d9739a;
+  --color-pink-soft: #FDF0F4;
+  --color-pink-light: #F8D5DC;
+  --color-cream: #FFF5EF;
+  --color-peach: #FFE8DC;
+  --color-yellow: #FFD58B;
+  --color-rose: #854653;
+  --color-white: #FFFFFF;
 
-  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-}
-
-/* Dark theme = re-mapped tokens; every bg-paper/text-ink utility follows. */
-.dark {
-  --color-paper: #171614;
-  --color-tile: #22201d;
-  --color-ink: #ece9e2;
-  --color-muted: #9b968c;
-  --color-line: #363329;
-  --color-pine: #2f8059;
-  --color-pine-deep: #26684a;
-  --color-pine-soft: #1e2b25;
-}
-.dark img {
-  filter: brightness(0.92);
+  --font-display: 'Quicksand', system-ui, sans-serif;
+  --font-sans: 'Nunito', system-ui, sans-serif;
 }
 
-/* Logo swap: dark mark on light theme, light mark on dark theme */
-.logo-on-dark {
-  display: none;
-}
-.dark .logo-on-dark {
-  display: block;
-}
-.dark .logo-on-light {
-  display: none;
-}
-.dark .logo-on-dark,
-.logo-on-light {
-  filter: none;
-}
-
-/* Built with: colored stack logos; in dark mode invert only Astro's dark mark —
-   the other logos stay readable on a dark background as-is */
-.tech-row img {
-  transition: opacity 0.15s ease;
-  opacity: 0.9;
-}
-.tech-row img:hover {
-  opacity: 1;
-}
-.dark .tech-row img[alt="Astro"],
-.dark .tech-row img[alt="Cloudflare"],
-.dark .tech-row img[alt="Node.js"] {
-  /* dark marks → light; hue-rotate restores the brand colors' native hue */
-  filter: invert(1) hue-rotate(180deg);
-}
-
-/* Active favorite heart */
 [data-fav-toggle].is-fav svg {
-  fill: var(--color-pine);
-  stroke: var(--color-pine);
+  fill: var(--color-pink);
+  stroke: var(--color-pink);
 }
 
 html {
   scroll-behavior: smooth;
 }
 
-/* Tailwind v4 preflight makes buttons cursor:default — restore pointer
-   on everything interactive (disabled stays default). */
 button:not(:disabled),
 [role='button']:not(:disabled),
 select,
@@ -85,18 +39,13 @@ input[type='radio'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
 }
 
-/* Cart & nav drawers open state */
 body.cart-open,
 body.nav-open {
   overflow: hidden;
@@ -109,7 +58,6 @@ body.nav-open {
 }
 #cart-drawer,
 #nav-drawer {
-  /* +1.5rem — the card sits at right-4, so it must slide fully off-screen */
   transform: translateX(calc(100% + 1.5rem));
   transition: transform 0.3s cubic-bezier(0.3, 0, 0.2, 1);
 }
@@ -121,4 +69,40 @@ body.nav-open #nav-backdrop {
 body.cart-open #cart-drawer,
 body.nav-open #nav-drawer {
   transform: translateX(0);
+}
+
+/* Hero gingham pattern */
+.hero-gingham {
+  background-image:
+    linear-gradient(45deg, rgba(241,139,170,0.08) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(241,139,170,0.08) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(241,139,170,0.08) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(241,139,170,0.08) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+.animate-float-slow {
+  animation: float 4s ease-in-out infinite;
+}
+.animate-float-delay {
+  animation: float 3.5s ease-in-out 1s infinite;
+}
+
+/* Heart pop animation */
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+[data-fav-toggle].is-fav svg {
+  animation: heart-pop 0.3s ease;
 }

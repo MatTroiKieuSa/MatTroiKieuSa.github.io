@@ -32,7 +32,7 @@ const cartLine = JSON.stringify({
 const imagesJson = JSON.stringify(images);
 ---
 
-<Layout title={`${product.title} — njX Shop`} description={product.description}>
+<Layout title={`${product.title} — Mặt Trời Kiêu Sa`} description={product.description}>
   <nav class="mx-auto max-w-6xl px-5 pt-6 text-[13px] text-muted">
     <a href={local('/')} class="hover:text-ink">{T.breadcrumbHome}</a>
     <span class="mx-1.5">/</span>
@@ -46,7 +46,7 @@ const imagesJson = JSON.stringify(images);
     <div class="self-start md:sticky md:top-24" data-gallery data-images={imagesJson}>
       <button
         type="button"
-        class="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-tile"
+        class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-pink-soft"
         data-gallery-open
         aria-label="Open image gallery"
       >
@@ -103,7 +103,7 @@ const imagesJson = JSON.stringify(images);
                 class:list={[
                   'rounded-md border px-4 py-2 text-[14px] transition',
                   v.available
-                    ? 'border-line hover:border-ink aria-pressed:border-pine aria-pressed:bg-pine-soft aria-pressed:font-semibold'
+                    ? 'border-line hover:border-pink aria-pressed:border-pink aria-pressed:bg-pink-soft aria-pressed:font-semibold'
                     : 'cursor-not-allowed border-line text-muted line-through',
                 ]}
                 aria-pressed={v.id === firstAvailable?.id}
@@ -138,7 +138,7 @@ const imagesJson = JSON.stringify(images);
         <button
           type="button"
           data-cart-line={cartLine}
-          class="flex-1 rounded-md bg-pine py-3.5 text-[15px] font-semibold text-white hover:bg-pine-deep"
+          class="flex-1 rounded-full bg-pink py-3.5 text-[15px] font-bold text-white hover:bg-pink-deep transition shadow-lg shadow-pink/30"
         >
           {T.addToCart}
         </button>

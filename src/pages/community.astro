@@ -1,0 +1,349 @@
+---
+import Layout from '../layouts/Layout.astro';
+const local = (path: string) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + path.replace(/^\/+/, '');
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL || '';
+const supabaseKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+---
+
+<Layout title="Cộng đồng — Mặt Trời Kiêu Sa" description="Chia sẻ, hỏi đáp và kết nối với cộng đồng yêu thích làm đẹp cùng Mặt Trời Kiêu Sa.">
+  <section class="mx-auto max-w-4xl px-4 py-8 sm:py-12" data-community
+    data-supabase-url={supabaseUrl}
+    data-supabase-key={supabaseKey}
+    data-turnstile-key={turnstileKey}
+    data-fn-url={supabaseUrl ? supabaseUrl.replace(/\/$/, '') + '/functions/v1' : ''}>
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-rose">💬 Cộng đồng Mặt Trời Kiêu Sa</h1>
+      <p class="mt-3 text-[15px] text-muted max-w-[50ch] mx-auto">Hỏi đáp, chia sẻ kinh nghiệm và kết nối với những bạn yêu thích làm đẹp 💕</p>
+    </div>
+
+    <!-- New post form -->
+    <div class="rounded-2xl border-2 border-pink-light bg-white p-5 sm:p-6 mb-8">
+      <h3 class="font-display text-[16px] font-bold text-pink mb-4">✍️ Đăng bài viết mới</h3>
+      <form data-post-form class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <input name="display_name" required maxlength="50" placeholder="Tên hiển thị *" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+          <select name="category" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+            <option value="general">💬 Chung</option>
+            <option value="review">⭐ Đánh giá sản phẩm</option>
+            <option value="question">❓ Hỏi đáp</option>
+            <option value="tip">💡 Mẹo hay</option>
+            <option value="haul">🛍️ Khoe đồ</option>
+          </select>
+        </div>
+        <input name="title" required maxlength="200" placeholder="Tiêu đề bài viết *" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+        <textarea name="content" required maxlength="5000" rows="4" placeholder="Nội dung... *" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink resize-none"></textarea>
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div data-post-turnstile></div>
+          <button type="submit" data-post-submit class="rounded-full bg-pink px-6 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">Đăng bài ✨</button>
+        </div>
+        <p data-post-msg class="hidden text-center text-[13px]"></p>
+      </form>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="flex gap-2 mb-6 flex-wrap">
+      <button data-cat-tab="all" class="rounded-full border-2 border-pink bg-pink text-white px-4 py-2 text-[13px] font-semibold">Tất cả</button>
+      <button data-cat-tab="general" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">💬 Chung</button>
+      <button data-cat-tab="review" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">⭐ Đánh giá</button>
+      <button data-cat-tab="question" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">❓ Hỏi đáp</button>
+      <button data-cat-tab="tip" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">💡 Mẹo hay</button>
+      <button data-cat-tab="haul" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">🛍️ Khoe đồ</button>
+    </div>
+
+    <!-- Post list -->
+    <div data-post-list class="space-y-5"></div>
+    <div data-post-empty class="hidden rounded-2xl border-2 border-dashed border-pink-light py-12 text-center">
+      <span class="text-4xl">🌸</span>
+      <p class="mt-3 text-muted">Chưa có bài viết nào. Hãy là người đầu tiên!</p>
+    </div>
+    <div class="mt-6 text-center">
+      <button data-load-more class="hidden rounded-full border-2 border-pink px-6 py-2.5 text-[14px] font-semibold text-pink hover:bg-pink hover:text-white transition">Xem thêm bài viết</button>
+    </div>
+  </section>
+
+  <!-- Turnstile script -->
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+
+  <script>
+    import { createClient } from '@supabase/supabase-js';
+
+    const root = document.querySelector<HTMLElement>('[data-community]')!;
+    const supabaseUrl = root.dataset.supabaseUrl!;
+    const supabaseKey = root.dataset.supabaseKey!;
+    const turnstileKey = root.dataset.turnstileKey!;
+    const fnUrl = root.dataset.fnUrl!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    const PAGE_SIZE = 10;
+    let currentCat = 'all';
+    let page = 0;
+    let allPosts: any[] = [];
+
+    function escapeHtml(s: string) {
+      const d = document.createElement('div');
+      d.textContent = s || '';
+      return d.innerHTML;
+    }
+
+    function getFingerprint(): string {
+      try {
+        const v = localStorage.getItem('_fp');
+        if (v) return v;
+      } catch {}
+      const fp = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { localStorage.setItem('_fp', fp); } catch {}
+      return fp;
+    }
+
+    function timeAgo(dateStr: string): string {
+      const now = Date.now();
+      const then = new Date(dateStr).getTime();
+      const diff = Math.floor((now - then) / 1000);
+      if (diff < 60) return 'vừa xong';
+      if (diff < 3600) return Math.floor(diff / 60) + ' phút trước';
+      if (diff < 86400) return Math.floor(diff / 3600) + ' giờ trước';
+      if (diff < 604800) return Math.floor(diff / 86400) + ' ngày trước';
+      return new Date(dateStr).toLocaleDateString('vi-VN');
+    }
+
+    const catLabels: Record<string, string> = {
+      general: '💬 Chung', review: '⭐ Đánh giá', question: '❓ Hỏi đáp', tip: '💡 Mẹo hay', haul: '🛍️ Khoe đồ'
+    };
+
+    // ── Render Turnstile ──
+    let turnstileToken = '';
+    let turnstileWidgetId: string | null = null;
+
+    function initTurnstile() {
+      if (!turnstileKey || !(window as any).turnstile) return;
+      const container = document.querySelector<HTMLElement>('[data-post-turnstile]')!;
+      turnstileWidgetId = (window as any).turnstile.render(container, {
+        sitekey: turnstileKey,
+        callback: (token: string) => { turnstileToken = token; },
+        'expired-callback': () => { turnstileToken = ''; },
+        theme: 'light',
+        size: 'compact',
+      });
+    }
+
+    // ── Load posts ──
+    async function loadPosts(reset = true) {
+      if (reset) { page = 0; allPosts = []; }
+
+      let query = supabase.from('community_posts').select('*')
+        .eq('status', 'published')
+        .order('is_pinned', { ascending: false })
+        .order('created_at', { ascending: false })
+        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+
+      if (currentCat !== 'all') query = query.eq('category', currentCat);
+
+      const { data } = await query;
+      if (reset) allPosts = data || [];
+      else allPosts = [...allPosts, ...(data || [])];
+
+      const loadMoreBtn = document.querySelector<HTMLElement>('[data-load-more]')!;
+      loadMoreBtn.classList.toggle('hidden', (data?.length || 0) < PAGE_SIZE);
+
+      renderPosts();
+    }
+
+    function renderPosts() {
+      const container = document.querySelector<HTMLElement>('[data-post-list]')!;
+      const empty = document.querySelector<HTMLElement>('[data-post-empty]')!;
+      empty.classList.toggle('hidden', allPosts.length > 0);
+
+      container.innerHTML = allPosts.map(p => `
+        <article class="rounded-2xl border-2 border-pink-light bg-white p-5 hover:border-pink/40 transition" data-post-id="${p.id}">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              ${p.is_pinned ? '<span class="text-[11px] font-bold text-pink bg-pink-soft rounded-full px-2 py-0.5 mr-2">📌 Ghim</span>' : ''}
+              <span class="text-[12px] font-semibold rounded-full bg-pink-soft px-2.5 py-0.5 text-pink">${catLabels[p.category] || p.category}</span>
+            </div>
+            <span class="text-[12px] text-muted shrink-0">${timeAgo(p.created_at)}</span>
+          </div>
+          <h3 class="mt-3 text-[16px] font-bold text-rose">${escapeHtml(p.title)}</h3>
+          <p class="mt-2 text-[14px] text-muted leading-relaxed whitespace-pre-line line-clamp-4">${escapeHtml(p.content)}</p>
+          ${p.images?.length ? `<div class="mt-3 flex gap-2 flex-wrap">${p.images.map((s: string) => `<img src="${s}" class="h-20 w-20 rounded-xl object-cover border border-line" />`).join('')}</div>` : ''}
+          <div class="mt-4 flex items-center gap-4 text-[13px] text-muted">
+            <span class="font-semibold text-ink">${escapeHtml(p.display_name)}</span>
+            <button data-like-post="${p.id}" class="flex items-center gap-1 hover:text-pink transition">
+              👍 <span data-like-count-${p.id}>${p.like_count || 0}</span>
+            </button>
+            <button data-toggle-comments="${p.id}" class="flex items-center gap-1 hover:text-pink transition">
+              💬 <span>${p.comment_count || 0}</span> bình luận
+            </button>
+          </div>
+          <!-- Comments section (hidden by default) -->
+          <div data-comments-section="${p.id}" class="hidden mt-4 pt-4 border-t border-line">
+            <div data-comments-list="${p.id}" class="space-y-3 mb-4"></div>
+            <form data-comment-form="${p.id}" class="flex gap-2">
+              <input name="display_name" required maxlength="50" placeholder="Tên" class="w-28 rounded-lg border border-line px-3 py-2 text-[13px] outline-none focus:border-pink" />
+              <input name="content" required maxlength="2000" placeholder="Viết bình luận..." class="flex-1 rounded-lg border border-line px-3 py-2 text-[13px] outline-none focus:border-pink" />
+              <button type="submit" class="rounded-lg bg-pink px-4 py-2 text-[13px] font-bold text-white hover:bg-pink-deep transition">Gửi</button>
+            </form>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ── Event delegation ──
+    document.querySelector('[data-post-list]')?.addEventListener('click', async (e) => {
+      const target = e.target as HTMLElement;
+
+      // Like
+      const likeBtn = target.closest<HTMLElement>('[data-like-post]');
+      if (likeBtn) {
+        const postId = likeBtn.dataset.likePost!;
+        const fp = getFingerprint();
+        const { data: existing } = await supabase.from('community_likes')
+          .select('id').eq('target_id', postId).eq('target_type', 'post').eq('fingerprint', fp).limit(1);
+        if (existing?.length) return;
+        await supabase.from('community_likes').insert({ target_id: postId, fingerprint: fp, target_type: 'post' });
+        const countEl = document.querySelector(`[data-like-count-${postId}]`);
+        if (countEl) countEl.textContent = String(Number(countEl.textContent) + 1);
+        return;
+      }
+
+      // Toggle comments
+      const toggleBtn = target.closest<HTMLElement>('[data-toggle-comments]');
+      if (toggleBtn) {
+        const postId = toggleBtn.dataset.toggleComments!;
+        const section = document.querySelector<HTMLElement>(`[data-comments-section="${postId}"]`)!;
+        const wasHidden = section.classList.contains('hidden');
+        section.classList.toggle('hidden');
+        if (wasHidden) loadComments(postId);
+        return;
+      }
+    });
+
+    // ── Comments ──
+    async function loadComments(postId: string) {
+      const { data } = await supabase.from('community_comments').select('*')
+        .eq('post_id', postId).eq('status', 'published')
+        .order('created_at', { ascending: true });
+
+      const container = document.querySelector<HTMLElement>(`[data-comments-list="${postId}"]`)!;
+      container.innerHTML = (data || []).map(c => `
+        <div class="rounded-xl bg-pink-soft/50 px-4 py-3">
+          <div class="flex items-center gap-2 text-[13px]">
+            <span class="font-semibold">${escapeHtml(c.display_name)}</span>
+            <span class="text-muted">· ${timeAgo(c.created_at)}</span>
+          </div>
+          <p class="mt-1 text-[14px]">${escapeHtml(c.content)}</p>
+        </div>
+      `).join('') || '<p class="text-[13px] text-muted text-center">Chưa có bình luận nào.</p>';
+    }
+
+    // Comment form submit via delegation
+    document.querySelector('[data-post-list]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const postId = Object.keys(form.dataset).find(k => k.startsWith('commentForm'))
+        ? form.dataset.commentForm
+        : form.getAttribute('data-comment-form');
+      if (!postId) return;
+
+      const fd = new FormData(form);
+      try {
+        const resp = await fetch(fnUrl + '/submit-comment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            post_id: postId,
+            display_name: fd.get('display_name'),
+            content: fd.get('content'),
+            fingerprint: getFingerprint(),
+          }),
+        });
+        if (resp.ok) {
+          form.reset();
+          loadComments(postId);
+          const post = allPosts.find(p => p.id === postId);
+          if (post) post.comment_count = (post.comment_count || 0) + 1;
+        }
+      } catch {}
+    });
+
+    // ── Category tabs ──
+    document.querySelectorAll<HTMLElement>('[data-cat-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCat = btn.dataset.catTab!;
+        document.querySelectorAll<HTMLElement>('[data-cat-tab]').forEach(b => {
+          const active = b.dataset.catTab === currentCat;
+          b.classList.toggle('border-pink', active); b.classList.toggle('bg-pink', active);
+          b.classList.toggle('text-white', active); b.classList.toggle('border-line', !active);
+        });
+        loadPosts();
+      });
+    });
+
+    // Load more
+    document.querySelector('[data-load-more]')?.addEventListener('click', () => {
+      page++;
+      loadPosts(false);
+    });
+
+    // ── Post form submit ──
+    document.querySelector('[data-post-form]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const msg = document.querySelector<HTMLElement>('[data-post-msg]')!;
+      const fd = new FormData(form);
+
+      if (!turnstileToken) {
+        msg.classList.remove('hidden');
+        msg.textContent = '⚠️ Vui lòng xác minh CAPTCHA.';
+        msg.className = 'text-center text-[13px] text-pink';
+        return;
+      }
+
+      const btn = document.querySelector<HTMLButtonElement>('[data-post-submit]')!;
+      btn.disabled = true;
+      btn.textContent = 'Đang gửi...';
+
+      try {
+        const resp = await fetch(fnUrl + '/submit-post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            display_name: fd.get('display_name'),
+            title: fd.get('title'),
+            content: fd.get('content'),
+            category: fd.get('category'),
+            fingerprint: getFingerprint(),
+            turnstile_token: turnstileToken,
+          }),
+        });
+
+        const result = await resp.json();
+        if (resp.ok) {
+          msg.classList.remove('hidden');
+          msg.textContent = '✅ Bài viết đã được gửi! Đang chờ duyệt.';
+          msg.className = 'text-center text-[13px] text-green-600';
+          form.reset();
+          if (turnstileWidgetId !== null) (window as any).turnstile.reset(turnstileWidgetId);
+          turnstileToken = '';
+        } else {
+          msg.classList.remove('hidden');
+          msg.textContent = '❌ ' + (result.error || 'Có lỗi xảy ra.');
+          msg.className = 'text-center text-[13px] text-pink';
+        }
+      } catch {
+        msg.classList.remove('hidden');
+        msg.textContent = '❌ Lỗi kết nối.';
+        msg.className = 'text-center text-[13px] text-pink';
+      }
+      btn.disabled = false;
+      btn.textContent = 'Đăng bài ✨';
+    });
+
+    // ── Init ──
+    loadPosts();
+    if (document.readyState === 'complete') initTurnstile();
+    else window.addEventListener('load', initTurnstile);
+  </script>
+</Layout>

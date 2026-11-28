@@ -1,0 +1,826 @@
+---
+import '../../styles/global.css';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard — Mặt Trời Kiêu Sa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-paper font-sans text-ink antialiased" data-base={base}>
+    <!-- Sidebar + Main layout -->
+    <div class="flex min-h-screen">
+      <!-- Sidebar -->
+      <aside class="w-64 shrink-0 border-r border-line bg-white p-5 hidden md:block">
+        <div class="flex items-center gap-2 mb-8">
+          <span class="text-2xl">🎀</span>
+          <span class="font-display text-lg font-bold text-pink">Admin CMS</span>
+        </div>
+        <nav class="space-y-1" data-admin-nav>
+          <a href="#dashboard" data-nav="dashboard" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft bg-pink text-white">
+            📊 Dashboard
+          </a>
+          <a href="#products" data-nav="products" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            🛍️ Sản phẩm
+          </a>
+          <a href="#categories" data-nav="categories" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            🏷️ Danh mục
+          </a>
+          <a href="#reviews" data-nav="reviews" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            ⭐ Đánh giá
+          </a>
+          <a href="#community" data-nav="community" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            💬 Cộng đồng
+          </a>
+          <a href="#content" data-nav="content" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            📝 Nội dung
+          </a>
+        </nav>
+        <div class="mt-auto pt-6 border-t border-line mt-8">
+          <p data-admin-name class="text-[13px] font-semibold truncate"></p>
+          <div class="mt-2 flex gap-2">
+            <a href={base} class="text-[12px] text-muted hover:text-pink">← Về trang chủ</a>
+            <button data-logout class="text-[12px] text-muted hover:text-pink">Đăng xuất</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Mobile header -->
+      <div class="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-3">
+        <span class="font-display text-lg font-bold text-pink">🎀 Admin</span>
+        <button data-mobile-nav class="rounded-full p-2 hover:bg-pink-soft">☰</button>
+      </div>
+
+      <!-- Main content area -->
+      <main class="flex-1 p-6 md:p-8 mt-14 md:mt-0 overflow-y-auto">
+        <!-- Dashboard -->
+        <div data-page="dashboard">
+          <h1 class="font-display text-2xl font-bold text-rose mb-6">📊 Dashboard</h1>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <p class="text-[13px] text-muted">Sản phẩm</p>
+              <p data-stat-products class="mt-1 text-2xl font-bold text-pink">—</p>
+            </div>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <p class="text-[13px] text-muted">Danh mục</p>
+              <p data-stat-categories class="mt-1 text-2xl font-bold text-pink">—</p>
+            </div>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <p class="text-[13px] text-muted">Đánh giá chờ duyệt</p>
+              <p data-stat-pending-reviews class="mt-1 text-2xl font-bold text-yellow">—</p>
+            </div>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <p class="text-[13px] text-muted">Bài viết chờ duyệt</p>
+              <p data-stat-pending-posts class="mt-1 text-2xl font-bold text-yellow">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products -->
+        <div data-page="products" class="hidden">
+          <div class="flex items-center justify-between mb-6">
+            <h1 class="font-display text-2xl font-bold text-rose">🛍️ Sản phẩm</h1>
+            <button data-add-product class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition">+ Thêm sản phẩm</button>
+          </div>
+          <div class="mb-4 flex gap-3 flex-wrap">
+            <input data-product-search type="search" placeholder="Tìm sản phẩm..." class="rounded-full border-2 border-line px-4 py-2 text-[14px] outline-none focus:border-pink flex-1 min-w-[200px]" />
+            <select data-product-filter class="rounded-full border-2 border-line px-4 py-2 text-[14px] outline-none">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="published">Đã xuất bản</option>
+              <option value="draft">Nháp</option>
+              <option value="archived">Lưu trữ</option>
+            </select>
+          </div>
+          <div data-product-list class="space-y-3"></div>
+          <div data-product-empty class="hidden rounded-2xl border-2 border-dashed border-pink-light py-12 text-center">
+            <p class="text-muted">Chưa có sản phẩm nào.</p>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div data-page="categories" class="hidden">
+          <div class="flex items-center justify-between mb-6">
+            <h1 class="font-display text-2xl font-bold text-rose">🏷️ Danh mục</h1>
+            <button data-add-category class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition">+ Thêm danh mục</button>
+          </div>
+          <div data-category-list class="space-y-3"></div>
+        </div>
+
+        <!-- Reviews moderation -->
+        <div data-page="reviews" class="hidden">
+          <h1 class="font-display text-2xl font-bold text-rose mb-6">⭐ Đánh giá cửa hàng</h1>
+          <div class="flex gap-2 mb-6 flex-wrap">
+            <button data-review-tab="pending" class="rounded-full border-2 border-pink bg-pink text-white px-4 py-2 text-[13px] font-semibold">⏳ Chờ duyệt</button>
+            <button data-review-tab="published" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">✅ Đã duyệt</button>
+            <button data-review-tab="rejected" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">❌ Từ chối</button>
+            <button data-review-tab="hidden" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">🙈 Ẩn</button>
+          </div>
+          <div data-review-admin-list class="space-y-3"></div>
+          <div data-review-admin-empty class="hidden py-12 text-center text-muted">Không có đánh giá nào.</div>
+        </div>
+
+        <!-- Community -->
+        <div data-page="community" class="hidden">
+          <h1 class="font-display text-2xl font-bold text-rose mb-6">💬 Cộng đồng</h1>
+          <div class="flex gap-2 mb-6 flex-wrap">
+            <button data-post-tab="pending" class="rounded-full border-2 border-pink bg-pink text-white px-4 py-2 text-[13px] font-semibold">⏳ Chờ duyệt</button>
+            <button data-post-tab="published" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">✅ Đã duyệt</button>
+            <button data-post-tab="hidden" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">🙈 Ẩn</button>
+          </div>
+          <div data-post-admin-list class="space-y-3"></div>
+          <div data-post-admin-empty class="hidden py-12 text-center text-muted">Không có bài viết nào.</div>
+        </div>
+
+        <!-- Content -->
+        <div data-page="content" class="hidden">
+          <h1 class="font-display text-2xl font-bold text-rose mb-6">📝 Nội dung trang</h1>
+          <div class="space-y-6">
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-6">
+              <h3 class="font-semibold text-[16px] mb-4">🎯 Thanh thông báo</h3>
+              <label class="flex items-center gap-3 mb-3">
+                <input type="checkbox" data-content-announcement-enabled class="accent-pink" />
+                <span class="text-[14px]">Hiển thị thanh thông báo</span>
+              </label>
+              <input data-content-announcement-text type="text" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Nội dung thông báo..." />
+              <button data-save-announcement class="mt-3 rounded-full bg-pink px-5 py-2 text-[13px] font-bold text-white hover:bg-pink-deep">Lưu</button>
+            </div>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-6">
+              <h3 class="font-semibold text-[16px] mb-4">🏠 Hero Banner</h3>
+              <div class="space-y-3">
+                <input data-content-hero-title type="text" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Tiêu đề hero..." />
+                <textarea data-content-hero-subtitle rows="2" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink resize-none" placeholder="Mô tả..."></textarea>
+                <div class="grid grid-cols-2 gap-3">
+                  <input data-content-hero-cta-text type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Nút CTA text..." />
+                  <input data-content-hero-cta-link type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="CTA link..." />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <input data-content-hero-promo-code type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Mã giảm giá..." />
+                  <input data-content-hero-promo-discount type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Giảm giá..." />
+                </div>
+              </div>
+              <button data-save-hero class="mt-3 rounded-full bg-pink px-5 py-2 text-[13px] font-bold text-white hover:bg-pink-deep">Lưu</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Product Form Modal -->
+    <div data-product-modal class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+      <div class="absolute inset-0 bg-ink/50" data-product-modal-close></div>
+      <div class="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 sm:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-5">
+          <h3 data-product-modal-title class="font-display text-xl font-bold text-rose">Thêm sản phẩm</h3>
+          <button data-product-modal-close class="rounded-full p-2 text-muted hover:text-ink hover:bg-pink-soft">✕</button>
+        </div>
+        <form data-product-form class="space-y-4">
+          <input type="hidden" name="id" />
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-[13px] font-semibold">Tên sản phẩm *</label>
+              <input name="title" required class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold">Handle (slug) *</label>
+              <input name="handle" required pattern="[a-z0-9-]+" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="ten-san-pham" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Mô tả</label>
+            <textarea name="description" rows="3" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-4">
+            <div>
+              <label class="text-[13px] font-semibold">Giá *</label>
+              <input name="price" type="number" required min="0" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold">Giá gốc</label>
+              <input name="compare_at_price" type="number" min="0" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold">Tồn kho</label>
+              <input name="stock_quantity" type="number" min="0" value="0" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-[13px] font-semibold">Danh mục</label>
+              <input name="category_handles" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="apparel, desk (cách nhau bằng dấu phẩy)" />
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold">Tags</label>
+              <input name="tags" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="cotton, sale (cách nhau bằng dấu phẩy)" />
+            </div>
+          </div>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-[14px]">
+              <input type="checkbox" name="is_featured" class="accent-pink" /> Nổi bật
+            </label>
+            <label class="flex items-center gap-2 text-[14px]">
+              <input type="checkbox" name="is_bestseller" class="accent-pink" /> Best Seller
+            </label>
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Trạng thái</label>
+            <select name="status" class="mt-1 rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+              <option value="draft">Nháp</option>
+              <option value="published">Xuất bản</option>
+              <option value="archived">Lưu trữ</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Ảnh sản phẩm</label>
+            <div class="mt-2 flex gap-3 flex-wrap">
+              <label class="flex h-24 w-24 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-pink-light text-pink transition hover:border-pink hover:bg-pink-soft">
+                <span class="text-xl">📷</span>
+                <span class="text-[11px] font-semibold">Upload</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden" data-product-image-input />
+              </label>
+              <div data-product-image-preview class="flex gap-3 flex-wrap"></div>
+            </div>
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button type="submit" class="flex-1 rounded-full bg-pink py-3 text-[15px] font-bold text-white hover:bg-pink-deep transition">Lưu sản phẩm</button>
+            <button type="button" data-product-modal-close class="rounded-full border-2 border-line px-6 py-3 text-[14px] font-semibold hover:border-pink">Hủy</button>
+          </div>
+          <p data-product-msg class="hidden text-center text-[13px]"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Category Form Modal -->
+    <div data-category-modal class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+      <div class="absolute inset-0 bg-ink/50" data-category-modal-close></div>
+      <div class="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <h3 data-category-modal-title class="font-display text-xl font-bold text-rose mb-5">Thêm danh mục</h3>
+        <form data-category-form class="space-y-4">
+          <input type="hidden" name="id" />
+          <div>
+            <label class="text-[13px] font-semibold">Tên danh mục *</label>
+            <input name="title" required class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Handle (slug) *</label>
+            <input name="handle" required pattern="[a-z0-9-]+" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Mô tả</label>
+            <textarea name="description" rows="2" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink resize-none"></textarea>
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold">Thứ tự sắp xếp</label>
+            <input name="sort_order" type="number" value="0" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
+          </div>
+          <div class="flex gap-3">
+            <button type="submit" class="flex-1 rounded-full bg-pink py-3 text-[15px] font-bold text-white hover:bg-pink-deep transition">Lưu</button>
+            <button type="button" data-category-modal-close class="rounded-full border-2 border-line px-6 py-3 text-[14px] font-semibold hover:border-pink">Hủy</button>
+          </div>
+          <p data-category-msg class="hidden text-center text-[13px]"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- Reply Modal -->
+    <div data-reply-modal class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
+      <div class="absolute inset-0 bg-ink/50" data-reply-modal-close></div>
+      <div class="relative z-10 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <h3 class="font-display text-lg font-bold text-rose mb-4">💬 Phản hồi đánh giá</h3>
+        <textarea data-reply-text rows="4" class="w-full rounded-xl border-2 border-line px-4 py-3 text-[14px] outline-none focus:border-pink resize-none" placeholder="Viết phản hồi..."></textarea>
+        <div class="mt-4 flex gap-3">
+          <button data-reply-modal-close class="flex-1 rounded-full border-2 border-line py-2.5 text-[14px] font-semibold hover:border-pink">Hủy</button>
+          <button data-reply-submit class="flex-1 rounded-full bg-pink py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep">Gửi</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      import { supabase } from '../../lib/supabase';
+
+      const base = document.body.dataset.base!;
+      let currentUser: any = null;
+
+      // ── Auth check ──
+      async function checkAdmin() {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) { window.location.href = base + 'admin/login'; return; }
+        const { data: profile } = await supabase.from('profiles').select('is_admin, display_name').eq('id', user.id).single();
+        if (!profile?.is_admin) { window.location.href = base + 'admin/login'; return; }
+        currentUser = { ...user, ...profile };
+        document.querySelector('[data-admin-name]')!.textContent = profile.display_name || user.email || 'Admin';
+        loadDashboard();
+      }
+
+      document.querySelector('[data-logout]')?.addEventListener('click', async () => {
+        await supabase.auth.signOut();
+        window.location.href = base + 'admin/login';
+      });
+
+      // ── Navigation ──
+      function showPage(page: string) {
+        document.querySelectorAll<HTMLElement>('[data-page]').forEach(el => {
+          el.classList.toggle('hidden', el.dataset.page !== page);
+        });
+        document.querySelectorAll<HTMLElement>('[data-nav]').forEach(el => {
+          const active = el.dataset.nav === page;
+          el.classList.toggle('bg-pink', active);
+          el.classList.toggle('text-white', active);
+        });
+
+        if (page === 'dashboard') loadDashboard();
+        if (page === 'products') loadProducts();
+        if (page === 'categories') loadCategories();
+        if (page === 'reviews') loadReviews('pending');
+        if (page === 'community') loadPosts('pending');
+        if (page === 'content') loadContent();
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-nav]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          showPage(el.dataset.nav!);
+          window.location.hash = el.dataset.nav!;
+        });
+      });
+
+      // Load from hash
+      const initPage = window.location.hash.slice(1) || 'dashboard';
+
+      function escapeHtml(s: string) {
+        const d = document.createElement('div');
+        d.textContent = s || '';
+        return d.innerHTML;
+      }
+
+      // ── Dashboard ──
+      async function loadDashboard() {
+        const [p, c, r, posts] = await Promise.all([
+          supabase.from('products').select('*', { count: 'exact', head: true }),
+          supabase.from('categories').select('*', { count: 'exact', head: true }),
+          supabase.from('shop_reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+          supabase.from('community_posts').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
+        ]);
+        document.querySelector('[data-stat-products]')!.textContent = String(p.count || 0);
+        document.querySelector('[data-stat-categories]')!.textContent = String(c.count || 0);
+        document.querySelector('[data-stat-pending-reviews]')!.textContent = String(r.count || 0);
+        document.querySelector('[data-stat-pending-posts]')!.textContent = String(posts.count || 0);
+      }
+
+      // ── Products ──
+      let allProducts: any[] = [];
+
+      async function loadProducts() {
+        const { data } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+        allProducts = data || [];
+        renderProducts();
+      }
+
+      function renderProducts() {
+        const search = (document.querySelector<HTMLInputElement>('[data-product-search]')?.value || '').toLowerCase();
+        const filter = (document.querySelector<HTMLSelectElement>('[data-product-filter]')?.value) || 'all';
+        let list = allProducts;
+        if (search) list = list.filter(p => p.title.toLowerCase().includes(search) || p.handle.includes(search));
+        if (filter !== 'all') list = list.filter(p => p.status === filter);
+
+        const container = document.querySelector<HTMLElement>('[data-product-list]')!;
+        const empty = document.querySelector<HTMLElement>('[data-product-empty]')!;
+        empty.classList.toggle('hidden', list.length > 0);
+
+        container.innerHTML = list.map(p => {
+          const img = p.images?.[0]?.src || '';
+          const statusColors: Record<string, string> = { published: 'bg-green-100 text-green-700', draft: 'bg-yellow/20 text-yellow-700', archived: 'bg-gray-100 text-gray-600' };
+          const statusLabels: Record<string, string> = { published: 'Xuất bản', draft: 'Nháp', archived: 'Lưu trữ' };
+          return `
+            <div class="flex items-center gap-4 rounded-2xl border-2 border-pink-light bg-white p-4 hover:border-pink/50 transition">
+              ${img ? `<img src="${img}" class="h-16 w-16 rounded-xl object-cover shrink-0 bg-pink-soft" />` : '<div class="h-16 w-16 rounded-xl bg-pink-soft shrink-0 flex items-center justify-center text-2xl">📷</div>'}
+              <div class="flex-1 min-w-0">
+                <p class="text-[15px] font-semibold truncate">${escapeHtml(p.title)}</p>
+                <p class="text-[13px] text-muted">${escapeHtml(p.handle)} · ${Number(p.price).toLocaleString('vi-VN')}đ</p>
+              </div>
+              <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
+              <button data-edit-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Sửa">✏️</button>
+              <button data-delete-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Xóa">🗑️</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelector('[data-product-search]')?.addEventListener('input', renderProducts);
+      document.querySelector('[data-product-filter]')?.addEventListener('change', renderProducts);
+
+      // Product CRUD
+      const productModal = document.querySelector<HTMLElement>('[data-product-modal]')!;
+      const productForm = document.querySelector<HTMLFormElement>('[data-product-form]')!;
+      let productImages: { src: string; alt: string }[] = [];
+      let productImageFiles: File[] = [];
+
+      function openProductModal(product?: any) {
+        productModal.classList.remove('hidden');
+        productModal.classList.add('flex');
+        document.querySelector('[data-product-modal-title]')!.textContent = product ? 'Sửa sản phẩm' : 'Thêm sản phẩm';
+
+        if (product) {
+          (productForm.elements.namedItem('id') as HTMLInputElement).value = product.id;
+          (productForm.elements.namedItem('title') as HTMLInputElement).value = product.title;
+          (productForm.elements.namedItem('handle') as HTMLInputElement).value = product.handle;
+          (productForm.elements.namedItem('description') as HTMLTextAreaElement).value = product.description || '';
+          (productForm.elements.namedItem('price') as HTMLInputElement).value = product.price;
+          (productForm.elements.namedItem('compare_at_price') as HTMLInputElement).value = product.compare_at_price || '';
+          (productForm.elements.namedItem('stock_quantity') as HTMLInputElement).value = product.stock_quantity || 0;
+          (productForm.elements.namedItem('category_handles') as HTMLInputElement).value = (product.category_handles || []).join(', ');
+          (productForm.elements.namedItem('tags') as HTMLInputElement).value = (product.tags || []).join(', ');
+          (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked = product.is_featured;
+          (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked = product.is_bestseller;
+          (productForm.elements.namedItem('status') as HTMLSelectElement).value = product.status;
+          productImages = product.images || [];
+        } else {
+          productForm.reset();
+          (productForm.elements.namedItem('id') as HTMLInputElement).value = '';
+          productImages = [];
+        }
+        productImageFiles = [];
+        renderProductImages();
+      }
+
+      function closeProductModal() {
+        productModal.classList.add('hidden');
+        productModal.classList.remove('flex');
+      }
+
+      function renderProductImages() {
+        const container = document.querySelector<HTMLElement>('[data-product-image-preview]')!;
+        container.innerHTML = productImages.map((img, i) => `
+          <div class="relative h-24 w-24 rounded-xl overflow-hidden border-2 border-pink-light">
+            <img src="${img.src}" class="h-full w-full object-cover" />
+            <button type="button" data-remove-product-img="${i}" class="absolute -right-1 -top-1 rounded-full bg-pink px-1.5 text-[11px] font-bold text-white shadow">✕</button>
+          </div>
+        `).join('');
+        container.querySelectorAll<HTMLElement>('[data-remove-product-img]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            productImages.splice(Number(btn.dataset.removeProductImg), 1);
+            renderProductImages();
+          });
+        });
+      }
+
+      document.querySelector('[data-product-image-input]')?.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement;
+        for (const file of Array.from(input.files || [])) {
+          if (file.size > 5 * 1024 * 1024) { alert('Max 5MB'); continue; }
+          // Upload to Supabase Storage
+          const ext = file.name.split('.').pop();
+          const path = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+          const { error } = await supabase.storage.from('product-images').upload(path, file, { contentType: file.type });
+          if (!error) {
+            const { data: { publicUrl } } = supabase.storage.from('product-images').getPublicUrl(path);
+            productImages.push({ src: publicUrl, alt: file.name });
+            renderProductImages();
+          }
+        }
+        input.value = '';
+      });
+
+      document.querySelector('[data-add-product]')?.addEventListener('click', () => openProductModal());
+      productModal.querySelectorAll('[data-product-modal-close]').forEach(el => el.addEventListener('click', closeProductModal));
+
+      document.querySelector('[data-product-list]')?.addEventListener('click', (e) => {
+        const editBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-edit-product]');
+        if (editBtn) {
+          const p = allProducts.find(x => x.id === editBtn.dataset.editProduct);
+          if (p) openProductModal(p);
+          return;
+        }
+        const deleteBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-delete-product]');
+        if (deleteBtn && confirm('Xóa sản phẩm này?')) {
+          supabase.from('products').delete().eq('id', deleteBtn.dataset.deleteProduct).then(() => loadProducts());
+        }
+      });
+
+      productForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const msg = document.querySelector<HTMLElement>('[data-product-msg]')!;
+        const fd = new FormData(productForm);
+        const id = fd.get('id') as string;
+
+        const row = {
+          title: fd.get('title'),
+          handle: fd.get('handle'),
+          description: fd.get('description'),
+          price: Number(fd.get('price')),
+          compare_at_price: fd.get('compare_at_price') ? Number(fd.get('compare_at_price')) : null,
+          stock_quantity: Number(fd.get('stock_quantity')) || 0,
+          category_handles: (fd.get('category_handles') as string).split(',').map(s => s.trim()).filter(Boolean),
+          tags: (fd.get('tags') as string).split(',').map(s => s.trim()).filter(Boolean),
+          is_featured: (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked,
+          is_bestseller: (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked,
+          status: fd.get('status'),
+          images: productImages,
+          updated_at: new Date().toISOString(),
+        };
+
+        let error;
+        if (id) {
+          ({ error } = await supabase.from('products').update(row).eq('id', id));
+        } else {
+          ({ error } = await supabase.from('products').insert(row));
+        }
+
+        if (error) {
+          msg.classList.remove('hidden');
+          msg.textContent = '❌ ' + error.message;
+          msg.className = 'text-center text-[13px] text-pink';
+        } else {
+          closeProductModal();
+          loadProducts();
+        }
+      });
+
+      // ── Categories ──
+      async function loadCategories() {
+        const { data } = await supabase.from('categories').select('*').order('sort_order');
+        const container = document.querySelector<HTMLElement>('[data-category-list]')!;
+        container.innerHTML = (data || []).map(c => `
+          <div class="flex items-center gap-4 rounded-2xl border-2 border-pink-light bg-white p-4">
+            <div class="flex-1">
+              <p class="text-[15px] font-semibold">${escapeHtml(c.title)}</p>
+              <p class="text-[13px] text-muted">${escapeHtml(c.handle)}</p>
+            </div>
+            <span class="text-[13px] text-muted">Thứ tự: ${c.sort_order}</span>
+            <button data-edit-cat='${JSON.stringify(c)}' class="rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink">✏️</button>
+            <button data-delete-cat="${c.id}" class="rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink">🗑️</button>
+          </div>
+        `).join('');
+      }
+
+      const catModal = document.querySelector<HTMLElement>('[data-category-modal]')!;
+      const catForm = document.querySelector<HTMLFormElement>('[data-category-form]')!;
+
+      document.querySelector('[data-add-category]')?.addEventListener('click', () => {
+        catForm.reset();
+        (catForm.elements.namedItem('id') as HTMLInputElement).value = '';
+        document.querySelector('[data-category-modal-title]')!.textContent = 'Thêm danh mục';
+        catModal.classList.remove('hidden');
+        catModal.classList.add('flex');
+      });
+
+      catModal.querySelectorAll('[data-category-modal-close]').forEach(el => {
+        el.addEventListener('click', () => { catModal.classList.add('hidden'); catModal.classList.remove('flex'); });
+      });
+
+      document.querySelector('[data-category-list]')?.addEventListener('click', (e) => {
+        const editBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-edit-cat]');
+        if (editBtn) {
+          const c = JSON.parse(editBtn.dataset.editCat!);
+          (catForm.elements.namedItem('id') as HTMLInputElement).value = c.id;
+          (catForm.elements.namedItem('title') as HTMLInputElement).value = c.title;
+          (catForm.elements.namedItem('handle') as HTMLInputElement).value = c.handle;
+          (catForm.elements.namedItem('description') as HTMLTextAreaElement).value = c.description || '';
+          (catForm.elements.namedItem('sort_order') as HTMLInputElement).value = c.sort_order || 0;
+          document.querySelector('[data-category-modal-title]')!.textContent = 'Sửa danh mục';
+          catModal.classList.remove('hidden');
+          catModal.classList.add('flex');
+          return;
+        }
+        const delBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-delete-cat]');
+        if (delBtn && confirm('Xóa danh mục này?')) {
+          supabase.from('categories').delete().eq('id', delBtn.dataset.deleteCat).then(() => loadCategories());
+        }
+      });
+
+      catForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(catForm);
+        const id = fd.get('id') as string;
+        const row = {
+          title: fd.get('title'),
+          handle: fd.get('handle'),
+          description: fd.get('description'),
+          sort_order: Number(fd.get('sort_order')) || 0,
+          updated_at: new Date().toISOString(),
+        };
+        let error;
+        if (id) ({ error } = await supabase.from('categories').update(row).eq('id', id));
+        else ({ error } = await supabase.from('categories').insert(row));
+        if (error) {
+          const msg = document.querySelector<HTMLElement>('[data-category-msg]')!;
+          msg.classList.remove('hidden');
+          msg.textContent = '❌ ' + error.message;
+          msg.className = 'text-center text-[13px] text-pink';
+        } else {
+          catModal.classList.add('hidden'); catModal.classList.remove('flex');
+          loadCategories();
+        }
+      });
+
+      // ── Reviews Admin ──
+      let reviewTab = 'pending';
+
+      async function loadReviews(tab: string) {
+        reviewTab = tab;
+        document.querySelectorAll<HTMLElement>('[data-review-tab]').forEach(b => {
+          const active = b.dataset.reviewTab === tab;
+          b.classList.toggle('border-pink', active); b.classList.toggle('bg-pink', active);
+          b.classList.toggle('text-white', active); b.classList.toggle('border-line', !active);
+        });
+
+        const { data } = await supabase.from('shop_reviews').select('*, shop_review_replies(*)').eq('status', tab).order('created_at', { ascending: false });
+        const container = document.querySelector<HTMLElement>('[data-review-admin-list]')!;
+        const empty = document.querySelector<HTMLElement>('[data-review-admin-empty]')!;
+        empty.classList.toggle('hidden', (data?.length || 0) > 0);
+
+        container.innerHTML = (data || []).map(r => {
+          const date = new Date(r.created_at).toLocaleDateString('vi-VN');
+          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          const reply = r.shop_review_replies?.[0];
+          return `
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <div class="text-[14px]"><span class="font-semibold">${escapeHtml(r.display_name)}</span> · ${date}</div>
+                  <div class="text-yellow">${stars}</div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  ${tab === 'pending' ? `
+                    <button data-review-action="published" data-rid="${r.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700 hover:bg-green-200">✅ Duyệt</button>
+                    <button data-review-action="rejected" data-rid="${r.id}" class="rounded-full bg-red-100 px-3 py-1.5 text-[12px] font-semibold text-red-700 hover:bg-red-200">❌ Từ chối</button>
+                  ` : ''}
+                  ${tab === 'published' ? `<button data-review-action="hidden" data-rid="${r.id}" class="rounded-full bg-gray-100 px-3 py-1.5 text-[12px] font-semibold">🙈 Ẩn</button>` : ''}
+                  ${tab !== 'published' && tab !== 'pending' ? `<button data-review-action="published" data-rid="${r.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700">✅ Khôi phục</button>` : ''}
+                  <button data-review-reply="${r.id}" class="rounded-full bg-pink-soft px-3 py-1.5 text-[12px] font-semibold text-pink hover:bg-pink hover:text-white">💬</button>
+                  <button data-review-delete="${r.id}" class="rounded-full p-1.5 text-muted hover:text-pink">🗑️</button>
+                </div>
+              </div>
+              ${r.title ? `<h4 class="mt-2 font-semibold text-[14px]">${escapeHtml(r.title)}</h4>` : ''}
+              <p class="mt-1 text-[14px] text-muted">${escapeHtml(r.content)}</p>
+              ${r.images?.length ? `<div class="mt-2 flex gap-2">${r.images.map((s: string) => `<img src="${s}" class="h-14 w-14 rounded-lg object-cover" />`).join('')}</div>` : ''}
+              ${reply ? `<div class="mt-3 rounded-xl bg-pink-soft p-3 text-[13px]"><span class="font-bold text-pink">🎀 Phản hồi:</span> ${escapeHtml(reply.content)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-review-tab]').forEach(b => {
+        b.addEventListener('click', () => loadReviews(b.dataset.reviewTab!));
+      });
+
+      document.querySelector('[data-review-admin-list]')?.addEventListener('click', async (e) => {
+        const actionBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-review-action]');
+        if (actionBtn) {
+          await supabase.from('shop_reviews').update({ status: actionBtn.dataset.reviewAction, updated_at: new Date().toISOString() }).eq('id', actionBtn.dataset.rid);
+          loadReviews(reviewTab);
+          return;
+        }
+        const delBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-review-delete]');
+        if (delBtn && confirm('Xóa vĩnh viễn?')) {
+          await supabase.from('shop_reviews').delete().eq('id', delBtn.dataset.reviewDelete);
+          loadReviews(reviewTab);
+          return;
+        }
+        const replyBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-review-reply]');
+        if (replyBtn) openReplyModal(replyBtn.dataset.reviewReply!);
+      });
+
+      // Reply modal
+      const replyModal = document.querySelector<HTMLElement>('[data-reply-modal]')!;
+      let replyTargetId = '';
+      function openReplyModal(id: string) {
+        replyTargetId = id;
+        replyModal.classList.remove('hidden'); replyModal.classList.add('flex');
+      }
+      replyModal.querySelectorAll('[data-reply-modal-close]').forEach(el => {
+        el.addEventListener('click', () => { replyModal.classList.add('hidden'); replyModal.classList.remove('flex'); });
+      });
+      document.querySelector('[data-reply-submit]')?.addEventListener('click', async () => {
+        const text = (replyModal.querySelector<HTMLTextAreaElement>('[data-reply-text]'))!.value.trim();
+        if (!text || !replyTargetId) return;
+        await supabase.from('shop_review_replies').insert({
+          review_id: replyTargetId,
+          admin_id: currentUser.id,
+          content: text,
+        });
+        replyModal.classList.add('hidden'); replyModal.classList.remove('flex');
+        (replyModal.querySelector<HTMLTextAreaElement>('[data-reply-text]'))!.value = '';
+        loadReviews(reviewTab);
+      });
+
+      // ── Community Admin ──
+      let postTab = 'pending';
+
+      async function loadPosts(tab: string) {
+        postTab = tab;
+        document.querySelectorAll<HTMLElement>('[data-post-tab]').forEach(b => {
+          const active = b.dataset.postTab === tab;
+          b.classList.toggle('border-pink', active); b.classList.toggle('bg-pink', active);
+          b.classList.toggle('text-white', active); b.classList.toggle('border-line', !active);
+        });
+        const { data } = await supabase.from('community_posts').select('*').eq('status', tab).order('created_at', { ascending: false });
+        const container = document.querySelector<HTMLElement>('[data-post-admin-list]')!;
+        const empty = document.querySelector<HTMLElement>('[data-post-admin-empty]')!;
+        empty.classList.toggle('hidden', (data?.length || 0) > 0);
+
+        container.innerHTML = (data || []).map(p => {
+          const date = new Date(p.created_at).toLocaleDateString('vi-VN');
+          return `
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-[14px] font-semibold">${escapeHtml(p.title)}</p>
+                  <p class="text-[12px] text-muted">${escapeHtml(p.display_name)} · ${date} · 👍 ${p.like_count} · 💬 ${p.comment_count}</p>
+                </div>
+                <div class="flex gap-2">
+                  ${tab === 'pending' ? `
+                    <button data-post-action="published" data-pid="${p.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700">✅</button>
+                    <button data-post-action="hidden" data-pid="${p.id}" class="rounded-full bg-red-100 px-3 py-1.5 text-[12px] font-semibold text-red-700">❌</button>
+                  ` : tab === 'published' ? `
+                    <button data-post-action="hidden" data-pid="${p.id}" class="rounded-full bg-gray-100 px-3 py-1.5 text-[12px] font-semibold">🙈</button>
+                  ` : `
+                    <button data-post-action="published" data-pid="${p.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700">✅</button>
+                  `}
+                  <button data-post-delete="${p.id}" class="rounded-full p-1.5 text-muted hover:text-pink">🗑️</button>
+                </div>
+              </div>
+              <p class="mt-2 text-[14px] text-muted line-clamp-3">${escapeHtml(p.content)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-post-tab]').forEach(b => {
+        b.addEventListener('click', () => loadPosts(b.dataset.postTab!));
+      });
+
+      document.querySelector('[data-post-admin-list]')?.addEventListener('click', async (e) => {
+        const actionBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-post-action]');
+        if (actionBtn) {
+          await supabase.from('community_posts').update({ status: actionBtn.dataset.postAction, updated_at: new Date().toISOString() }).eq('id', actionBtn.dataset.pid);
+          loadPosts(postTab);
+          return;
+        }
+        const delBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-post-delete]');
+        if (delBtn && confirm('Xóa vĩnh viễn?')) {
+          await supabase.from('community_posts').delete().eq('id', delBtn.dataset.postDelete);
+          loadPosts(postTab);
+        }
+      });
+
+      // ── Content ──
+      async function loadContent() {
+        const { data } = await supabase.from('store_content').select('*');
+        if (!data) return;
+        const content: Record<string, any> = {};
+        for (const row of data) content[row.key] = row.value;
+
+        if (content.announcement) {
+          (document.querySelector<HTMLInputElement>('[data-content-announcement-enabled]'))!.checked = content.announcement.enabled;
+          (document.querySelector<HTMLInputElement>('[data-content-announcement-text]'))!.value = content.announcement.text || '';
+        }
+        if (content.hero) {
+          (document.querySelector<HTMLInputElement>('[data-content-hero-title]'))!.value = content.hero.title || '';
+          (document.querySelector<HTMLTextAreaElement>('[data-content-hero-subtitle]'))!.value = content.hero.subtitle || '';
+          (document.querySelector<HTMLInputElement>('[data-content-hero-cta-text]'))!.value = content.hero.cta_text || '';
+          (document.querySelector<HTMLInputElement>('[data-content-hero-cta-link]'))!.value = content.hero.cta_link || '';
+          (document.querySelector<HTMLInputElement>('[data-content-hero-promo-code]'))!.value = content.hero.promo_code || '';
+          (document.querySelector<HTMLInputElement>('[data-content-hero-promo-discount]'))!.value = content.hero.promo_discount || '';
+        }
+      }
+
+      document.querySelector('[data-save-announcement]')?.addEventListener('click', async () => {
+        const value = {
+          enabled: (document.querySelector<HTMLInputElement>('[data-content-announcement-enabled]'))!.checked,
+          text: (document.querySelector<HTMLInputElement>('[data-content-announcement-text]'))!.value,
+        };
+        await supabase.from('store_content').update({ value, updated_at: new Date().toISOString() }).eq('key', 'announcement');
+        alert('✅ Đã lưu!');
+      });
+
+      document.querySelector('[data-save-hero]')?.addEventListener('click', async () => {
+        const value = {
+          title: (document.querySelector<HTMLInputElement>('[data-content-hero-title]'))!.value,
+          subtitle: (document.querySelector<HTMLTextAreaElement>('[data-content-hero-subtitle]'))!.value,
+          cta_text: (document.querySelector<HTMLInputElement>('[data-content-hero-cta-text]'))!.value,
+          cta_link: (document.querySelector<HTMLInputElement>('[data-content-hero-cta-link]'))!.value,
+          promo_code: (document.querySelector<HTMLInputElement>('[data-content-hero-promo-code]'))!.value,
+          promo_discount: (document.querySelector<HTMLInputElement>('[data-content-hero-promo-discount]'))!.value,
+        };
+        await supabase.from('store_content').update({ value, updated_at: new Date().toISOString() }).eq('key', 'hero');
+        alert('✅ Đã lưu!');
+      });
+
+      // ── Auto-refresh session (giữ đăng nhập vô thời hạn) ──
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'TOKEN_REFRESHED') console.log('Session refreshed');
+        if (event === 'SIGNED_OUT') window.location.href = base + 'admin/login';
+      });
+
+      // ── Init ──
+      checkAdmin();
+      showPage(initPage);
+    </script>
+  </body>
+</html>

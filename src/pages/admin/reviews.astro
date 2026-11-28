@@ -1,0 +1,4 @@
+---
+// Redirect to the main admin dashboard reviews tab
+return Astro.redirect(import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'admin#reviews');
+---
