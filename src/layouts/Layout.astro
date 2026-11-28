@@ -193,13 +193,13 @@ const searchIndex = JSON.stringify(
             <span class="font-script text-2xl text-pink">Mặt Trời Kiêu Sa</span>
           </p>
           <div class="mt-5 flex items-center gap-3">
-            <a href="#" class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Zalo">
+            <button type="button" data-zalo-btn class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110 cursor-pointer" aria-label="Zalo">
               <img src={local('/icons/zalo.png')} alt="Zalo" class="h-full w-full object-cover" />
-            </a>
-            <a href="#" class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Threads">
+            </button>
+            <a href="https://www.threads.com/@phnyun" target="_blank" rel="noopener" class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Threads">
               <img src={local('/icons/threads.jpg')} alt="Threads" class="h-full w-full object-cover" />
             </a>
-            <a href="#" class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Instagram">
+            <a href="https://www.instagram.com/phnyun" target="_blank" rel="noopener" class="block h-10 w-10 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Instagram">
               <img src={local('/icons/instagram.jpg')} alt="Instagram" class="h-full w-full object-cover" />
             </a>
           </div>
@@ -213,6 +213,14 @@ const searchIndex = JSON.stringify(
         </div>
       </div>
     </footer>
+
+    <!-- Zalo QR Modal -->
+    <div id="zalo-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-ink/50 backdrop-blur-sm">
+      <div class="relative rounded-2xl bg-white border-2 border-ink/20 p-4 shadow-2xl max-w-xs mx-4">
+        <button type="button" data-zalo-close class="absolute -top-3 -right-3 h-8 w-8 rounded-full bg-pink text-white flex items-center justify-center text-lg font-bold hover:bg-pink-deep transition">×</button>
+        <img src={local('/icons/zalo-contact.jpg')} alt="Zalo QR" class="w-full rounded-xl" />
+      </div>
+    </div>
 
     <!-- ── Cart Drawer ── -->
     <div id="cart-backdrop" class="fixed inset-0 z-40 bg-ink/40" aria-hidden="true"></div>
@@ -514,6 +522,14 @@ const searchIndex = JSON.stringify(
       renderFavs();
       cartLines.subscribe(render);
       render();
+
+      // Zalo QR modal
+      const zaloModal = document.getElementById('zalo-modal');
+      document.querySelectorAll('[data-zalo-btn]').forEach(btn => {
+        btn.addEventListener('click', () => { zaloModal?.classList.remove('hidden'); zaloModal?.classList.add('flex'); });
+      });
+      zaloModal?.querySelector('[data-zalo-close]')?.addEventListener('click', () => { zaloModal.classList.add('hidden'); zaloModal.classList.remove('flex'); });
+      zaloModal?.addEventListener('click', (e) => { if (e.target === zaloModal) { zaloModal.classList.add('hidden'); zaloModal.classList.remove('flex'); } });
     </script>
   </body>
 </html>
