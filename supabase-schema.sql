@@ -150,7 +150,7 @@ create policy "Admin can insert store content" on public.store_content
 
 -- Default store content
 insert into public.store_content (key, value) values
-  ('announcement', '{"text": "✨ Miễn phí ship từ 99K · 💝 Giảm 10% đơn đầu tiên", "enabled": true}'::jsonb),
+  ('announcement', '{"text": "✨Voucher free ship · 💝 Giảm 3% đơn đầu tiên", "enabled": true}'::jsonb),
   ('hero', '{"title": "Tiệm của Mặt Trời Kiêu Sa 🎀", "subtitle": "Mỹ phẩm chính hãng, skincare, makeup và chăm sóc cá nhân. Giao hàng toàn quốc, đổi trả dễ dàng 💕", "cta_text": "Khám phá ngay →", "cta_link": "/collections/apparel", "badge": "✨ Miễn phí ship từ 99K", "promo_discount": "Giảm 5%"}'::jsonb),
   ('benefits', '[{"img": "/stickers/01-giao-hang-nhanh.png", "label": "Giao hàng nhanh chóng"}, {"img": "/stickers/02-thanh-toan-an-toan.png", "label": "Thanh toán an toàn"}, {"img": "/stickers/03-qua-tang-xinh-xan.png", "label": "Quà tặng xinh xắn"}, {"img": "/stickers/04-ho-tro-khach-hang.png", "label": "Hỗ trợ 24/7"}, {"img": "/stickers/05-doi-tra-linh-hoat.png", "label": "Đổi trả linh hoạt"}]'::jsonb),
   ('footer', '{"about": "Cửa hàng mỹ phẩm chính hãng, chăm sóc sắc đẹp cho bạn gái. Giao hàng toàn quốc 💕"}'::jsonb);
