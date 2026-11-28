@@ -16,8 +16,9 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
 
 <Layout>
   <!-- ── Hero Banner ── -->
-  <section class="relative bg-cover bg-center bg-no-repeat" style={`background-image: url('${local('/icons/bg.jpg')}')`}>
-    <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:py-8 lg:flex-row lg:gap-5">
+  <section class="relative" style="background: repeating-conic-gradient(#FCE4E8 0% 25%, #FFF3F3 0% 50%) 50% / 40px 40px; transform: rotate(0deg);">
+    <div class="absolute inset-0 pointer-events-none z-0" style="background: repeating-linear-gradient(45deg, transparent, transparent 14px, #F1C9D4 14px, #F1C9D4 15px, transparent 15px, transparent 29px);opacity:0.25;"></div>
+    <div class="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:py-8 lg:flex-row lg:gap-5">
 
       <!-- Left: Category Sidebar (desktop) -->
       <aside class="hidden lg:block w-[220px] shrink-0">
@@ -35,22 +36,28 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
               <a href={local(c.href)} class="flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition hover:bg-pink-soft group">
                 <span class="flex items-center gap-2">
                   <img src={local(c.icon)} alt="" class="h-7 w-7 object-contain" />
-                  <span class="font-medium group-hover:text-pink">{c.label}</span>
+                  <span class="font-medium group-hover:text-pink" style="font-family: 'Chiicory', serif;">{c.label}</span>
                 </span>
                 <span class="text-muted/50 group-hover:text-pink text-[11px]">›</span>
               </a>
             ))}
           </nav>
           <div class="mt-4 pt-4 border-t border-line/50 flex justify-center gap-3">
-            <a href="#" class="text-muted hover:text-pink transition text-[13px]">FB</a>
-            <a href="#" class="text-muted hover:text-pink transition text-[13px]">IG</a>
-            <a href="#" class="text-muted hover:text-pink transition text-[13px]">TT</a>
+            <a href="#" class="block h-9 w-9 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Zalo">
+              <img src={local('/icons/zalo.png')} alt="Zalo" class="h-full w-full object-cover" />
+            </a>
+            <a href="#" class="block h-9 w-9 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Threads">
+              <img src={local('/icons/threads.jpg')} alt="Threads" class="h-full w-full object-cover" />
+            </a>
+            <a href="#" class="block h-9 w-9 rounded-full overflow-hidden border border-line hover:border-pink transition hover:scale-110" aria-label="Instagram">
+              <img src={local('/icons/instagram.jpg')} alt="Instagram" class="h-full w-full object-cover" />
+            </a>
           </div>
         </div>
       </aside>
 
       <!-- Center: Hero Banner -->
-      <div class="flex-1 relative rounded-3xl overflow-hidden bg-gradient-to-br from-pink-soft via-lavender/30 to-pink-soft border border-line/50 p-6 sm:p-10 min-h-[320px] sm:min-h-[380px] flex flex-col justify-center">
+      <div class="flex-1 relative rounded-3xl overflow-hidden bg-cover bg-center bg-no-repeat border border-line/50 p-6 sm:p-10 min-h-[320px] sm:min-h-[380px] flex flex-col justify-center" style={`background-image: url('${local('/icons/bg.jpg')}')`}>
         <!-- Decorative elements -->
         <img src={local('/icons/cat-with-pink-bow.png')} alt="" class="absolute top-6 right-8 h-28 sm:h-36 w-28 sm:w-36 animate-float-rotate opacity-70 object-contain" />
         <span class="absolute bottom-8 left-8 text-2xl animate-float opacity-50">🧸</span>
