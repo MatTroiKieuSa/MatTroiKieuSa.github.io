@@ -13,7 +13,7 @@ Deno.serve(async (req) => {
     // Validate required fields
     if (!turnstile_token) return error('Vui lòng hoàn thành CAPTCHA', 400);
     if (!rating || rating < 1 || rating > 5) return error('Rating phải từ 1-5', 400);
-    if (!content || content.length < 10) return error('Nội dung tối thiểu 10 ký tự', 400);
+    if (typeof content !== 'string' || !content.trim()) return error('Vui lòng nhập nội dung đánh giá', 400);
     if (content.length > 2000) return error('Nội dung tối đa 2000 ký tự', 400);
     if (title && title.length > 100) return error('Tiêu đề tối đa 100 ký tự', 400);
     if (images && images.length > 3) return error('Tối đa 3 ảnh', 400);

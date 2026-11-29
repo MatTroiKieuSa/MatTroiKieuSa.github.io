@@ -165,7 +165,7 @@ create table if not exists public.shop_reviews (
   display_name text not null default 'Khách hàng',
   rating smallint not null check (rating >= 1 and rating <= 5),
   title text,
-  content text not null check (char_length(content) >= 10),
+  content text not null check (char_length(content) >= 1),
   images text[] default '{}',
   status text not null default 'pending' check (status in ('pending', 'published', 'rejected', 'hidden')),
   helpful_count int not null default 0,
