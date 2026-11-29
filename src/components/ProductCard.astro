@@ -1,5 +1,6 @@
 ---
 import type { Product } from '../lib/commerce';
+import { getProductCondition } from '../constants/product-condition';
 const local = (path: string) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + path.replace(/^\/+/, '');
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
   badge?: string;
 }
 const { product, badge } = Astro.props;
+const condition = getProductCondition(product.condition);
 const img = product.images[0];
 const onSale = !!product.compareAtPrice?.amount;
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
@@ -58,13 +60,16 @@ const cartLine = JSON.stringify({
   </div>
   <div class="mt-3 px-1 pb-1">
     <h3 class="truncate text-[13px] font-semibold group-hover:text-pink transition">{product.title}</h3>
-    <div class="mt-1.5 flex items-center gap-2">
+    <div class="mt-1.5 flex flex-wrap items-center gap-2">
       <span class:list={['text-[15px] font-bold', onSale ? 'text-pink' : 'text-rose']}>
         {product.price.amount.toLocaleString('vi-VN')}đ
       </span>
       {onSale && (
         <s class="text-[12px] text-muted">{product.compareAtPrice?.amount.toLocaleString('vi-VN')}đ</s>
       )}
+      <span class:list={['ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold', condition.badgeClass]}>
+        {condition.label}
+      </span>
     </div>
   </div>
 </a>

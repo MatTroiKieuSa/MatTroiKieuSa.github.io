@@ -1,5 +1,6 @@
 ---
 import '../../styles/global.css';
+import { PRODUCT_CONDITIONS } from '../../constants/product-condition';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
@@ -84,11 +85,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <div class="mt-6 rounded-2xl border-2 border-pink-light bg-white p-5 flex items-center justify-between">
             <div>
               <p class="text-[15px] font-semibold">🔄 Cập nhật website</p>
-              <p class="text-[13px] text-muted mt-1">Rebuild lại site sau khi thêm/sửa/xóa sản phẩm hoặc danh mục</p>
+              <p class="text-[13px] text-muted mt-1">Rebuild lại site sau khi thêm/sửa/xóa sản phẩm hoặc danh mục để sản phẩm hiển thị trên web.</p>
             </div>
             <div class="flex items-center gap-3">
               <span data-rebuild-msg class="hidden text-[13px]"></span>
-              <button data-rebuild class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">🔄 Rebuild site</button>
+              <button data-rebuild class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">Rebuild</button>
             </div>
           </div>
         </div>
@@ -238,13 +239,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               <input type="checkbox" name="is_bestseller" class="accent-pink" /> Best Seller
             </label>
           </div>
-          <div>
-            <label class="text-[13px] font-semibold">Trạng thái</label>
-            <select name="status" class="mt-1 rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
-              <option value="draft">Nháp</option>
-              <option value="published">Xuất bản</option>
-              <option value="archived">Lưu trữ</option>
-            </select>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-[13px] font-semibold">Trạng thái</label>
+              <select name="status" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+                <option value="draft">Nháp</option>
+                <option value="published">Xuất bản</option>
+                <option value="archived">Lưu trữ</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold">Tình trạng sản phẩm</label>
+              <select name="condition" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+                {PRODUCT_CONDITIONS.map((c) => <option value={c.value}>{c.label}</option>)}
+              </select>
+            </div>
           </div>
           <div>
             <label class="text-[13px] font-semibold">Ảnh sản phẩm</label>
@@ -313,6 +322,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
     <script>
       import { supabase } from '../../lib/supabase';
+      import { getProductCondition } from '../../constants/product-condition';
 
       const base = document.body.dataset.base!;
       const fnUrl = (document.body.dataset.supabaseUrl || '').replace(/\/$/, '') + '/functions/v1';
@@ -342,7 +352,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             }
           } else if (!silent && rebuildMsg) {
             rebuildMsg.classList.remove('hidden');
-            rebuildMsg.textContent = '❌ ' + (result.error || 'Lỗi');
+            const detail = result.details ? `: ${result.details}` : '';
+            rebuildMsg.textContent = '❌ ' + (result.error || 'Lỗi') + detail;
             rebuildMsg.className = 'text-[13px] text-pink';
           }
         } catch {
@@ -352,7 +363,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             rebuildMsg.className = 'text-[13px] text-pink';
           }
         }
-        if (rebuildBtn) { rebuildBtn.disabled = false; rebuildBtn.textContent = '🔄 Rebuild site'; }
+        if (rebuildBtn) { rebuildBtn.disabled = false; rebuildBtn.textContent = 'Rebuild'; }
       }
 
       // ── Auth check ──
@@ -443,6 +454,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
         container.innerHTML = list.map(p => {
           const img = p.images?.[0]?.src || '';
+          const cond = getProductCondition(p.condition);
           const statusColors: Record<string, string> = { published: 'bg-green-100 text-green-700', draft: 'bg-yellow/20 text-yellow-700', archived: 'bg-gray-100 text-gray-600' };
           const statusLabels: Record<string, string> = { published: 'Xuất bản', draft: 'Nháp', archived: 'Lưu trữ' };
           return `
@@ -450,7 +462,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               ${img ? `<img src="${img}" class="h-16 w-16 rounded-xl object-cover shrink-0 bg-pink-soft" />` : '<div class="h-16 w-16 rounded-xl bg-pink-soft shrink-0 flex items-center justify-center text-2xl">📷</div>'}
               <div class="flex-1 min-w-0">
                 <p class="text-[15px] font-semibold truncate">${escapeHtml(p.title)}</p>
-                <p class="text-[13px] text-muted">${escapeHtml(p.handle)} · ${Number(p.price).toLocaleString('vi-VN')}đ</p>
+                <p class="text-[13px] text-muted flex items-center gap-2 flex-wrap">${escapeHtml(p.handle)} · ${Number(p.price).toLocaleString('vi-VN')}đ <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cond.badgeClass}">${cond.label}</span></p>
               </div>
               <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
               <button data-edit-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Sửa">✏️</button>
@@ -487,10 +499,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked = product.is_featured;
           (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked = product.is_bestseller;
           (productForm.elements.namedItem('status') as HTMLSelectElement).value = product.status;
+          (productForm.elements.namedItem('condition') as HTMLSelectElement).value = product.condition || 'new';
           productImages = product.images || [];
         } else {
           productForm.reset();
           (productForm.elements.namedItem('id') as HTMLInputElement).value = '';
+          (productForm.elements.namedItem('condition') as HTMLSelectElement).value = 'new';
           productImages = [];
         }
         productImageFiles = [];
@@ -569,6 +583,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           is_featured: (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked,
           is_bestseller: (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked,
           status: fd.get('status'),
+          condition: fd.get('condition') || 'new',
           images: productImages,
           updated_at: new Date().toISOString(),
         };

@@ -95,6 +95,20 @@ content:
         type: string
         list: true
         description: "Handle của collection. VD: apparel, desk, coffee"
+      - name: condition
+        label: Tình trạng sản phẩm
+        type: select
+        options:
+          values:
+            - value: new
+              label: Mới 100%
+            - value: like_new
+              label: Like new (99%)
+            - value: display
+              label: Hàng trưng bày
+            - value: used
+              label: Đã qua sử dụng
+        default: new
 
   - name: collections
     label: Bộ sưu tập

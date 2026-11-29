@@ -58,7 +58,7 @@ export const PRODUCT = {
       text: '100%',
     }
   ],
-  relatedTitle: 'Goes well with',
+  relatedTitle: 'Bạn cũng có thể thích',
 } as const;
 
 export const ABOUT = {

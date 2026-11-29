@@ -22,6 +22,7 @@ function toProduct(row: any): Product {
     })) as ProductVariant[],
     tags: row.tags || [],
     collectionHandles: row.category_handles || [],
+    condition: row.condition || 'new',
   };
 }
 

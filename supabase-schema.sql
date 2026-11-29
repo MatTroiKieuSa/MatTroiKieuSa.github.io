@@ -106,6 +106,7 @@ create table if not exists public.products (
   images jsonb default '[]',
   variants jsonb default '[]',
   stock_quantity int default 0,
+  condition text not null default 'new' check (condition in ('new', 'like_new', 'display', 'used')),
   is_featured boolean default false,
   is_bestseller boolean default false,
   status text not null default 'draft' check (status in ('draft', 'published', 'archived')),

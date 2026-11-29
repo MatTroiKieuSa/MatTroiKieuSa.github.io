@@ -1,3 +1,5 @@
+import type { ProductCondition } from '../../constants/product-condition';
+
 /**
  * Provider-agnostic commerce types.
  * Every provider (mock, Shopify, Medusa) maps its API into these shapes,
@@ -32,6 +34,7 @@ export interface Product {
   variants: ProductVariant[];
   tags: string[];
   collectionHandles: string[];
+  condition?: ProductCondition;
 }
 
 export interface Collection {

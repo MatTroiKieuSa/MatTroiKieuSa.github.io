@@ -71,8 +71,15 @@ Deno.serve(async (req) => {
       });
     }
 
-    const error = await resp.text();
-    return new Response(JSON.stringify({ error: 'GitHub API error', details: error }), {
+    const errorText = await resp.text();
+    let details = errorText;
+    try {
+      const parsed = JSON.parse(errorText);
+      details = parsed.message || errorText;
+    } catch {
+      // keep raw text
+    }
+    return new Response(JSON.stringify({ error: 'GitHub API error', details }), {
       status: resp.status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
