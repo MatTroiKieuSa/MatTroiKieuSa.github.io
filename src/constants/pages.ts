@@ -35,7 +35,7 @@ export const HOME = {
 } as const;
 
 export const COLLECTION = {
-  metaSuffix: ` — ${SITE.name === 'dâu tây tức giận' ? 'njX Shop' : SITE.name}`,
+  metaSuffix: ` — ${SITE.name === 'Mặt Trời Kiêu Sa' ? 'njX Shop' : SITE.name}`,
   allTag: 'All',
   sortLabel: 'Sort',
   sortOptions: [
@@ -51,24 +51,20 @@ export const COLLECTION = {
 export const PRODUCT = {
   breadcrumbHome: 'Home',
   optionsLegend: 'Options',
-  addToCart: 'Add to cart',
+  addToCart: 'Thêm vào giỏ hàng',
   accordion: [
     {
-      title: 'Shipping',
-      text: 'Free over $75, otherwise $6 flat. Orders leave the warehouse within 48 hours; tracking in your inbox the moment it ships.',
-    },
-    {
-      title: 'Returns',
-      text: '30 days from delivery. Reply to your order email and we\'ll send a label — no forms, no questions beyond "what went wrong?".',
-    },
+      title: 'Tình trạng sản phẩm',
+      text: '100%',
+    }
   ],
   relatedTitle: 'Goes well with',
 } as const;
 
 export const ABOUT = {
   meta: {
-    title: 'About — njX Shop',
-    description: 'Who makes njX Shop: three people, one warehouse, goods for the hours nobody sees.',
+    title: 'About',
+    description: '',
   },
   hero: {
     title: 'Built for the hours nobody sees.',
@@ -107,8 +103,8 @@ export const ABOUT = {
 
 export const CONTACTS = {
   meta: {
-    title: 'Contacts — njX Shop',
-    description: 'Questions about an order, sizing or wholesale — write to njX Shop.',
+    title: 'Contacts',
+    description: '',
   },
   title: 'Talk to us',
   text: 'Orders, sizing, wholesale, or just to tell us what to make next. A human answers — usually within a day.',
