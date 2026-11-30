@@ -169,14 +169,14 @@ export const FAQ_PAGE = {
 } as const;
 
 export const FAVORITES_PAGE = {
-  meta: { title: 'Favorites', description: 'Products you saved for later.' },
+  meta: { title: 'Favorites', description: 'Sản phẩm yêu thích.' },
   title: 'Favorites',
-  subEmpty: 'Everything you save, in one place.',
-  subCount: (n: number) => `${n} ${n === 1 ? 'product' : 'products'} saved for later.`,
+  subEmpty: '',
+  subCount: (n: number) => `${n} Sản phẩm yêu thích`,
   empty: {
     icon: '♡',
-    title: 'Nothing saved yet',
-    text: 'Tap the heart on any product and it will wait for you here.',
+    title: 'Chưa có sản phẩm',
+    text: '',
     cta: { label: 'Browse the store', href: '/' },
   },
   ariaRemove: (title: string) => `Remove ${title} from favorites`,
