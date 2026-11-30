@@ -163,6 +163,36 @@ create policy "Admin can update orders" on public.orders
 create policy "Admin can delete orders" on public.orders
   for delete using (public.is_admin());
 
+-- Tra cứu đơn công khai: yêu cầu mã có dấu #, chỉ trả về id/status/created_at/total
+create or replace function public.lookup_order(code text)
+returns table (id uuid, status text, created_at timestamptz, total numeric)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  clean text;
+begin
+  clean := lower(trim(coalesce(code, '')));
+  if left(clean, 1) <> '#' then
+    return;
+  end if;
+  clean := substr(clean, 2);
+  if clean !~ '^[0-9a-f]{4,32}$' then
+    return;
+  end if;
+  return query
+    select o.id, o.status, o.created_at, o.total
+    from public.orders o
+    where o.id::text like clean || '%'
+    order by o.created_at desc
+    limit 1;
+end;
+$$;
+
+revoke all on function public.lookup_order(text) from public;
+grant execute on function public.lookup_order(text) to anon, authenticated;
+
 -- ════════════════════════════════════════════════════════════
 -- 4. STORE CONTENT (key-value for homepage sections)
 -- ════════════════════════════════════════════════════════════

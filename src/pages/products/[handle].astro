@@ -46,29 +46,61 @@ const imagesJson = JSON.stringify(images);
   <section class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-4 sm:py-8 md:grid-cols-2 md:gap-14">
     <!-- Gallery: sticky, click opens lightbox -->
     <div class="self-start md:sticky md:top-24" data-gallery data-images={imagesJson}>
-      <button
-        type="button"
-        class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-pink-soft"
-        data-gallery-open
-        aria-label="Open image gallery"
-      >
-        {img && (
+      <div class="relative" data-gallery-stage>
+        <button
+          type="button"
+          class="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl bg-pink-soft"
+          data-gallery-open
+          aria-label="Open image gallery"
+        >
+          {img && (
+            <img
+              src={img.src}
+              alt={img.alt}
+              data-gallery-main
+              class="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            />
+          )}
           <img
-            src={img.src}
-            alt={img.alt}
-            data-gallery-main
-            class="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            data-gallery-ghost
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 aspect-square w-full object-cover opacity-0 transition duration-300 group-hover:scale-[1.02]"
           />
+          {onSale && (
+            <span class="absolute left-4 top-4 rounded-md bg-ink px-3 py-1 text-[13px] font-semibold text-paper">Sale</span>
+          )}
+          <span class="absolute bottom-3 right-3 rounded-md bg-paper/85 p-2 text-ink opacity-0 backdrop-blur transition group-hover:opacity-100">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+            </svg>
+          </span>
+        </button>
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              data-gallery-prev
+              aria-label="Ảnh trước"
+              class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/85 text-ink shadow-md backdrop-blur transition hover:bg-paper hover:scale-105 active:scale-95"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button
+              type="button"
+              data-gallery-next
+              aria-label="Ảnh sau"
+              class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/85 text-ink shadow-md backdrop-blur transition hover:bg-paper hover:scale-105 active:scale-95"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+            <span data-gallery-count class="absolute bottom-3 left-3 z-10 rounded-full bg-paper/85 px-2.5 py-1 text-[12px] font-semibold text-ink backdrop-blur">
+              1 / {images.length}
+            </span>
+          </>
         )}
-        {onSale && (
-          <span class="absolute left-4 top-4 rounded-md bg-ink px-3 py-1 text-[13px] font-semibold text-paper">Sale</span>
-        )}
-        <span class="absolute bottom-3 right-3 rounded-md bg-paper/85 p-2 text-ink opacity-0 backdrop-blur transition group-hover:opacity-100">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
-          </svg>
-        </span>
-      </button>
+      </div>
       {images.length > 1 && (
         <div class="mt-3 flex gap-2.5">
           {images.map((im, i) => (
@@ -196,14 +228,56 @@ const imagesJson = JSON.stringify(images);
       const prev = lb.querySelector<HTMLElement>('[data-lb-prev]')!;
       const next = lb.querySelector<HTMLElement>('[data-lb-next]')!;
       let i = 0;
+      let fadeId = 0;
+      const ghost = gallery.querySelector<HTMLImageElement>('[data-gallery-ghost]');
+      const countEl = gallery.querySelector<HTMLElement>('[data-gallery-count]');
+      const gPrev = gallery.querySelector<HTMLElement>('[data-gallery-prev]');
+      const gNext = gallery.querySelector<HTMLElement>('[data-gallery-next]');
+
+      function paint(idx: number) {
+        gallery.querySelectorAll('[data-thumb]').forEach((t) =>
+          t.setAttribute('aria-pressed', String(Number((t as HTMLElement).dataset.thumb) === idx)),
+        );
+        if (countEl) countEl.textContent = `${idx + 1} / ${images.length}`;
+      }
 
       function setMain(idx: number) {
-        i = (idx + images.length) % images.length;
-        main.src = images[i].src;
-        main.alt = images[i].alt;
-        gallery.querySelectorAll('[data-thumb]').forEach((t) =>
-          t.setAttribute('aria-pressed', String(Number((t as HTMLElement).dataset.thumb) === i)),
-        );
+        const target = (idx + images.length) % images.length;
+        if (target === i) return;
+        i = target;
+        paint(i);
+        const next = images[i];
+
+        if (!ghost) {
+          main.src = next.src;
+          main.alt = next.alt;
+          return;
+        }
+
+        // Cross-fade: hiện ảnh mới ở lớp phụ rồi tráo ảnh chính khi đã mờ hẳn.
+        const token = ++fadeId;
+        const swap = () => {
+          if (token !== fadeId) return;
+          main.src = next.src;
+          main.alt = next.alt;
+          ghost!.classList.add('opacity-0');
+          ghost!.classList.remove('opacity-100');
+        };
+        const reveal = () => {
+          if (token !== fadeId) return;
+          ghost!.classList.remove('opacity-0');
+          ghost!.classList.add('opacity-100');
+          window.setTimeout(swap, 300);
+        };
+
+        ghost.src = next.src;
+        ghost.alt = '';
+        if (typeof ghost.decode === 'function') {
+          ghost.decode().then(reveal).catch(reveal);
+        } else {
+          ghost.onload = reveal;
+          ghost.onerror = reveal;
+        }
       }
       function syncLb() {
         lbImg.src = images[i].src;
@@ -229,6 +303,9 @@ const imagesJson = JSON.stringify(images);
       gallery.querySelectorAll<HTMLElement>('[data-thumb]').forEach((t) =>
         t.addEventListener('click', () => setMain(Number(t.dataset.thumb))),
       );
+      gPrev?.addEventListener('click', (e) => { e.stopPropagation(); setMain(i - 1); });
+      gNext?.addEventListener('click', (e) => { e.stopPropagation(); setMain(i + 1); });
+      paint(0);
       lb.querySelectorAll('[data-lb-close]').forEach((el) => el.addEventListener('click', closeLb));
       prev.addEventListener('click', () => { setMain(i - 1); syncLb(); });
       next.addEventListener('click', () => { setMain(i + 1); syncLb(); });
