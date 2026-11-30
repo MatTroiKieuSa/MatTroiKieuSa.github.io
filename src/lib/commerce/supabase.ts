@@ -23,6 +23,7 @@ function toProduct(row: any): Product {
     tags: row.tags || [],
     collectionHandles: row.category_handles || [],
     condition: row.condition || 'new',
+    stockQuantity: row.stock_quantity ?? 0,
   };
 }
 

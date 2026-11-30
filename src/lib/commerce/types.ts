@@ -35,6 +35,7 @@ export interface Product {
   tags: string[];
   collectionHandles: string[];
   condition?: ProductCondition;
+  stockQuantity?: number;
 }
 
 export interface Collection {
