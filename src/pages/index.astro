@@ -126,9 +126,6 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
           Sản phẩm bán chạy
         </h2>
       </div>
-      <a href={local('/collections/skincare')} class="text-[13px] font-semibold text-pink hover:text-pink-deep transition flex items-center gap-1">
-        Xem tất cả <span>→</span>
-      </a>
     </div>
     <div class="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {products.map((p, i) => <ProductCard product={p} badge={badges[i]} />)}

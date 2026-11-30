@@ -44,7 +44,7 @@ export const COLLECTION = {
     { value: 'price-desc', label: 'Giá: Cao đến Thấp' },
     { value: 'title', label: 'Thứ tự A–Z' },
   ],
-  emptyCollection: 'Nothing here yet — check the other collections.',
+  emptyCollection: 'Chưa có sản phẩm nào được bày bán.',
   emptyFilter: 'No products match this filter.',
 } as const;
 
