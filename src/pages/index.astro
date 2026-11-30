@@ -146,15 +146,15 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
     </div>
     <div class="grid gap-5 sm:grid-cols-3">
       {[
-        { icon: '✨', title: 'Skincare', desc: 'Chăm sóc da chính hãng, dưỡng da mỗi ngày', href: '/collections/skincare' },
-        { icon: '💄', title: 'Makeup', desc: 'Trang điểm xinh xắn, tỏa sáng mỗi ngày', href: '/collections/makeup' },
-        { icon: '💍', title: 'Phụ kiện mỹ phẩm', desc: 'Phụ kiện làm đẹp, dụng cụ tiện ích', href: '/collections/phu-kien' },
+        { icon: '/icons/skincare.png', title: 'Skincare', desc: 'Chăm sóc da chính hãng, dưỡng da mỗi ngày', href: '/collections/skincare' },
+        { icon: '/icons/makeup.png', title: 'Makeup', desc: 'Trang điểm xinh xắn, tỏa sáng mỗi ngày', href: '/collections/makeup' },
+        { icon: '/icons/tool.png', title: 'Phụ kiện mỹ phẩm', desc: 'Phụ kiện làm đẹp, dụng cụ tiện ích', href: '/collections/phu-kien' },
       ].map((c) => (
         <a href={local(c.href)} class="group block">
           <div class="overflow-hidden rounded-2xl bg-cream border border-line transition group-hover:border-pink/50 group-hover:shadow-lg group-hover:shadow-pink/10 card-dreamy">
             <div class="flex flex-col items-center justify-center py-10 px-6 text-center relative">
               <span class="absolute top-3 right-3 text-sm text-pink/30 animate-sparkle">✦</span>
-              <span class="text-4xl mb-3">{c.icon}</span>
+              <img src={local(c.icon)} alt="" class="h-14 w-14 object-contain mb-3" />
               <h3 class="font-display text-lg font-bold text-rose group-hover:text-pink transition">{c.title}</h3>
               <p class="mt-2 text-[13px] text-muted max-w-[28ch]">{c.desc}</p>
               <span class="mt-4 inline-flex items-center gap-1 rounded-full bg-pink/10 border border-pink/20 px-4 py-2 text-[12px] font-semibold text-pink transition group-hover:bg-gradient-to-r group-hover:from-pink group-hover:to-pink-deep group-hover:text-white group-hover:border-transparent">

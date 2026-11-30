@@ -40,9 +40,9 @@ export const COLLECTION = {
   sortLabel: 'Sort',
   sortOptions: [
     { value: 'featured', label: 'Featured' },
-    { value: 'price-asc', label: 'Price: low to high' },
-    { value: 'price-desc', label: 'Price: high to low' },
-    { value: 'title', label: 'Name A–Z' },
+    { value: 'price-asc', label: 'Giá: Thấp đến Cao' },
+    { value: 'price-desc', label: 'Giá: Cao đến Thấp' },
+    { value: 'title', label: 'Thứ tự A–Z' },
   ],
   emptyCollection: 'Nothing here yet — check the other collections.',
   emptyFilter: 'No products match this filter.',
