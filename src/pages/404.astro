@@ -10,7 +10,6 @@ const local = (path: string) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + 
     <p class="mt-4 text-[16px] text-muted">{T.text}</p>
     <div class="mt-8 flex justify-center gap-3">
       <a href={local(T.ctaPrimary.href)} class="rounded-md bg-pine px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-pine-deep">{T.ctaPrimary.label}</a>
-      <a href={local(T.ctaSecondary.href)} class="rounded-md border border-ink px-6 py-3.5 text-[15px] font-semibold hover:bg-tile">{T.ctaSecondary.label}</a>
     </div>
   </section>
 </Layout>

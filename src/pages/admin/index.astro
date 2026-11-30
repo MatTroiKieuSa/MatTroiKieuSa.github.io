@@ -36,12 +36,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <a href="#reviews" data-nav="reviews" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
             ⭐ Đánh giá
           </a>
-          <a href="#community" data-nav="community" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
-            💬 Cộng đồng
-          </a>
-          <a href="#content" data-nav="content" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
-            📝 Nội dung
-          </a>
         </nav>
         <div class="mt-auto pt-6 border-t border-line mt-8">
           <p data-admin-name class="text-[13px] font-semibold truncate"></p>
@@ -75,10 +69,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
               <p class="text-[13px] text-muted">Đánh giá chờ duyệt</p>
               <p data-stat-pending-reviews class="mt-1 text-2xl font-bold text-yellow">—</p>
-            </div>
-            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
-              <p class="text-[13px] text-muted">Bài viết chờ duyệt</p>
-              <p data-stat-pending-posts class="mt-1 text-2xl font-bold text-yellow">—</p>
             </div>
           </div>
           <!-- Rebuild button -->
@@ -137,49 +127,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <div data-review-admin-empty class="hidden py-12 text-center text-muted">Không có đánh giá nào.</div>
         </div>
 
-        <!-- Community -->
-        <div data-page="community" class="hidden">
-          <h1 class="font-display text-2xl font-bold text-rose mb-6">💬 Cộng đồng</h1>
-          <div class="flex gap-2 mb-6 flex-wrap">
-            <button data-post-tab="pending" class="rounded-full border-2 border-pink bg-pink text-white px-4 py-2 text-[13px] font-semibold">⏳ Chờ duyệt</button>
-            <button data-post-tab="published" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">✅ Đã duyệt</button>
-            <button data-post-tab="hidden" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">🙈 Ẩn</button>
-          </div>
-          <div data-post-admin-list class="space-y-3"></div>
-          <div data-post-admin-empty class="hidden py-12 text-center text-muted">Không có bài viết nào.</div>
-        </div>
-
-        <!-- Content -->
-        <div data-page="content" class="hidden">
-          <h1 class="font-display text-2xl font-bold text-rose mb-6">📝 Nội dung trang</h1>
-          <div class="space-y-6">
-            <div class="rounded-2xl border-2 border-pink-light bg-white p-6">
-              <h3 class="font-semibold text-[16px] mb-4">🎯 Thanh thông báo</h3>
-              <label class="flex items-center gap-3 mb-3">
-                <input type="checkbox" data-content-announcement-enabled class="accent-pink" />
-                <span class="text-[14px]">Hiển thị thanh thông báo</span>
-              </label>
-              <input data-content-announcement-text type="text" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Nội dung thông báo..." />
-              <button data-save-announcement class="mt-3 rounded-full bg-pink px-5 py-2 text-[13px] font-bold text-white hover:bg-pink-deep">Lưu</button>
-            </div>
-            <div class="rounded-2xl border-2 border-pink-light bg-white p-6">
-              <h3 class="font-semibold text-[16px] mb-4">🏠 Hero Banner</h3>
-              <div class="space-y-3">
-                <input data-content-hero-title type="text" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Tiêu đề hero..." />
-                <textarea data-content-hero-subtitle rows="2" class="w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink resize-none" placeholder="Mô tả..."></textarea>
-                <div class="grid grid-cols-2 gap-3">
-                  <input data-content-hero-cta-text type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Nút CTA text..." />
-                  <input data-content-hero-cta-link type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="CTA link..." />
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                  <input data-content-hero-promo-code type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Mã giảm giá..." />
-                  <input data-content-hero-promo-discount type="text" class="rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="Giảm giá..." />
-                </div>
-              </div>
-              <button data-save-hero class="mt-3 rounded-full bg-pink px-5 py-2 text-[13px] font-bold text-white hover:bg-pink-deep">Lưu</button>
-            </div>
-          </div>
-        </div>
       </main>
     </div>
 
@@ -397,8 +344,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         if (page === 'products') loadProducts();
         if (page === 'categories') loadCategories();
         if (page === 'reviews') loadReviews('pending');
-        if (page === 'community') loadPosts('pending');
-        if (page === 'content') loadContent();
       }
 
       document.querySelectorAll<HTMLElement>('[data-nav]').forEach(el => {
@@ -424,12 +369,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           supabase.from('products').select('*', { count: 'exact', head: true }),
           supabase.from('categories').select('*', { count: 'exact', head: true }),
           supabase.from('shop_reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-          supabase.from('community_posts').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
         ]);
         document.querySelector('[data-stat-products]')!.textContent = String(p.count || 0);
         document.querySelector('[data-stat-categories]')!.textContent = String(c.count || 0);
         document.querySelector('[data-stat-pending-reviews]')!.textContent = String(r.count || 0);
-        document.querySelector('[data-stat-pending-posts]')!.textContent = String(posts.count || 0);
       }
 
       // ── Products ──
@@ -776,107 +719,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       });
 
       // ── Community Admin ──
-      let postTab = 'pending';
-
-      async function loadPosts(tab: string) {
-        postTab = tab;
-        document.querySelectorAll<HTMLElement>('[data-post-tab]').forEach(b => {
-          const active = b.dataset.postTab === tab;
-          b.classList.toggle('border-pink', active); b.classList.toggle('bg-pink', active);
-          b.classList.toggle('text-white', active); b.classList.toggle('border-line', !active);
-        });
-        const { data } = await supabase.from('community_posts').select('*').eq('status', tab).order('created_at', { ascending: false });
-        const container = document.querySelector<HTMLElement>('[data-post-admin-list]')!;
-        const empty = document.querySelector<HTMLElement>('[data-post-admin-empty]')!;
-        empty.classList.toggle('hidden', (data?.length || 0) > 0);
-
-        container.innerHTML = (data || []).map(p => {
-          const date = new Date(p.created_at).toLocaleDateString('vi-VN');
-          return `
-            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <p class="text-[14px] font-semibold">${escapeHtml(p.title)}</p>
-                  <p class="text-[12px] text-muted">${escapeHtml(p.display_name)} · ${date} · 👍 ${p.like_count} · 💬 ${p.comment_count}</p>
-                </div>
-                <div class="flex gap-2">
-                  ${tab === 'pending' ? `
-                    <button data-post-action="published" data-pid="${p.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700">✅</button>
-                    <button data-post-action="hidden" data-pid="${p.id}" class="rounded-full bg-red-100 px-3 py-1.5 text-[12px] font-semibold text-red-700">❌</button>
-                  ` : tab === 'published' ? `
-                    <button data-post-action="hidden" data-pid="${p.id}" class="rounded-full bg-gray-100 px-3 py-1.5 text-[12px] font-semibold">🙈</button>
-                  ` : `
-                    <button data-post-action="published" data-pid="${p.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700">✅</button>
-                  `}
-                  <button data-post-delete="${p.id}" class="rounded-full p-1.5 text-muted hover:text-pink">🗑️</button>
-                </div>
-              </div>
-              <p class="mt-2 text-[14px] text-muted line-clamp-3">${escapeHtml(p.content)}</p>
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.querySelectorAll<HTMLElement>('[data-post-tab]').forEach(b => {
-        b.addEventListener('click', () => loadPosts(b.dataset.postTab!));
-      });
-
-      document.querySelector('[data-post-admin-list]')?.addEventListener('click', async (e) => {
-        const actionBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-post-action]');
-        if (actionBtn) {
-          await supabase.from('community_posts').update({ status: actionBtn.dataset.postAction, updated_at: new Date().toISOString() }).eq('id', actionBtn.dataset.pid);
-          loadPosts(postTab);
-          return;
-        }
-        const delBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-post-delete]');
-        if (delBtn && confirm('Xóa vĩnh viễn?')) {
-          await supabase.from('community_posts').delete().eq('id', delBtn.dataset.postDelete);
-          loadPosts(postTab);
-        }
-      });
-
-      // ── Content ──
-      async function loadContent() {
-        const { data } = await supabase.from('store_content').select('*');
-        if (!data) return;
-        const content: Record<string, any> = {};
-        for (const row of data) content[row.key] = row.value;
-
-        if (content.announcement) {
-          (document.querySelector<HTMLInputElement>('[data-content-announcement-enabled]'))!.checked = content.announcement.enabled;
-          (document.querySelector<HTMLInputElement>('[data-content-announcement-text]'))!.value = content.announcement.text || '';
-        }
-        if (content.hero) {
-          (document.querySelector<HTMLInputElement>('[data-content-hero-title]'))!.value = content.hero.title || '';
-          (document.querySelector<HTMLTextAreaElement>('[data-content-hero-subtitle]'))!.value = content.hero.subtitle || '';
-          (document.querySelector<HTMLInputElement>('[data-content-hero-cta-text]'))!.value = content.hero.cta_text || '';
-          (document.querySelector<HTMLInputElement>('[data-content-hero-cta-link]'))!.value = content.hero.cta_link || '';
-          (document.querySelector<HTMLInputElement>('[data-content-hero-promo-code]'))!.value = content.hero.promo_code || '';
-          (document.querySelector<HTMLInputElement>('[data-content-hero-promo-discount]'))!.value = content.hero.promo_discount || '';
-        }
-      }
-
-      document.querySelector('[data-save-announcement]')?.addEventListener('click', async () => {
-        const value = {
-          enabled: (document.querySelector<HTMLInputElement>('[data-content-announcement-enabled]'))!.checked,
-          text: (document.querySelector<HTMLInputElement>('[data-content-announcement-text]'))!.value,
-        };
-        await supabase.from('store_content').update({ value, updated_at: new Date().toISOString() }).eq('key', 'announcement');
-        alert('✅ Đã lưu!');
-      });
-
-      document.querySelector('[data-save-hero]')?.addEventListener('click', async () => {
-        const value = {
-          title: (document.querySelector<HTMLInputElement>('[data-content-hero-title]'))!.value,
-          subtitle: (document.querySelector<HTMLTextAreaElement>('[data-content-hero-subtitle]'))!.value,
-          cta_text: (document.querySelector<HTMLInputElement>('[data-content-hero-cta-text]'))!.value,
-          cta_link: (document.querySelector<HTMLInputElement>('[data-content-hero-cta-link]'))!.value,
-          promo_code: (document.querySelector<HTMLInputElement>('[data-content-hero-promo-code]'))!.value,
-          promo_discount: (document.querySelector<HTMLInputElement>('[data-content-hero-promo-discount]'))!.value,
-        };
-        await supabase.from('store_content').update({ value, updated_at: new Date().toISOString() }).eq('key', 'hero');
-        alert('✅ Đã lưu!');
-      });
 
       // ── Auto-refresh session (giữ đăng nhập vô thời hạn) ──
       supabase.auth.onAuthStateChange((event, session) => {
