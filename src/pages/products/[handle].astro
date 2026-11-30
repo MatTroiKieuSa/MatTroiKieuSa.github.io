@@ -14,7 +14,7 @@ export async function getStaticPaths() {
 const { product } = Astro.props;
 const images = product.images;
 const img = images[0];
-const onSale = !!product.compareAtPrice?.amount;
+const onSale = !!product.compareAtPrice?.amount && product.compareAtPrice.amount !== product.price.amount;
 const condition = getProductCondition(product.condition);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 
@@ -161,16 +161,6 @@ const imagesJson = JSON.stringify(images);
         </button>
       </div>
 
-      <div class="mt-8 divide-y divide-line border-y border-line text-[14px]">
-        {T.accordion.map((item) => (
-          <details class="group py-3.5">
-            <summary class="flex cursor-pointer list-none items-center justify-between font-medium">
-              {item.title} <span class="text-muted transition group-open:rotate-45">+</span>
-            </summary>
-            <p class="pb-1 pt-2 leading-relaxed text-muted">{item.text}</p>
-          </details>
-        ))}
-      </div>
     </div>
   </section>
 

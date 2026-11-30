@@ -11,8 +11,8 @@ export const HOME = {
   hero: {
     title: 'Good gear for long builds.',
     text: 'Heavyweight tees, walnut desk goods and coffee roasted the week it ships. Small-batch things for the hours nobody sees.',
-    ctaPrimary: { label: 'Shop apparel', href: '/collections/apparel' },
-    ctaSecondary: { label: 'Fresh coffee', href: '/collections/coffee' },
+    ctaPrimary: { label: 'Skincare', href: '/collections/skincare' },
+    ctaSecondary: { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
     note: 'Ships worldwide from one small warehouse. 30-day returns, no forms.',
     image: { src: '/products/hero.jpg', alt: 'Walnut desk setup with laptop and coffee' },
   },
@@ -52,12 +52,6 @@ export const PRODUCT = {
   breadcrumbHome: 'Home',
   optionsLegend: 'Options',
   addToCart: 'Thêm vào giỏ hàng',
-  accordion: [
-    {
-      title: 'Tình trạng sản phẩm',
-      text: '100%',
-    }
-  ],
   relatedTitle: 'Bạn cũng có thể thích',
 } as const;
 
@@ -140,7 +134,7 @@ export const CONTACTS = {
 
 export const FAQ_PAGE = {
   meta: {
-    title: 'FAQ — njX Shop',
+    title: 'FAQ',
     description: 'Shipping, returns, sizing and coffee freshness — answers to the questions we get most.',
   },
   title: 'Questions we get',
@@ -175,7 +169,7 @@ export const FAQ_PAGE = {
 } as const;
 
 export const FAVORITES_PAGE = {
-  meta: { title: 'Favorites — njX Shop', description: 'Products you saved for later.' },
+  meta: { title: 'Favorites', description: 'Products you saved for later.' },
   title: 'Favorites',
   subEmpty: 'Everything you save, in one place.',
   subCount: (n: number) => `${n} ${n === 1 ? 'product' : 'products'} saved for later.`,
@@ -189,16 +183,16 @@ export const FAVORITES_PAGE = {
 } as const;
 
 export const NOT_FOUND = {
-  meta: { title: 'Page not found — njX Shop' },
+  meta: { title: 'Page not found' },
   title: 'Chưa có gì.',
   text: 'Hiện danh mục này chưa có sản phẩm.',
   ctaPrimary: { label: 'Back to the store', href: '/' },
-  ctaSecondary: { label: 'Get coffee instead', href: '/collections/coffee' },
+  ctaSecondary: { label: 'Xem Skincare', href: '/collections/skincare' },
 } as const;
 
 export const PRIVACY = {
   meta: {
-    title: 'Privacy Policy — njX Shop',
+    title: 'Privacy Policy',
     description: 'How njX Shop handles your data: what we collect, why, and what we never do.',
   },
   title: 'Privacy Policy',
@@ -225,7 +219,7 @@ export const PRIVACY = {
 
 export const TERMS = {
   meta: {
-    title: 'Terms of Service — njX Shop',
+    title: 'Terms of Service',
     description: 'The short, honest terms for shopping at njX Shop: orders, shipping, returns and refunds.',
   },
   title: 'Terms of Service',

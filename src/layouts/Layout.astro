@@ -17,9 +17,9 @@ const local = (url: string) => /^(?:[a-z][a-z+.-]*:|#|\/\/)/i.test(url) ? url : 
 
 const navLinks = [
   { label: 'Trang chủ', href: '/', icon: '♡' },
-  { label: 'Skincare', href: '/collections/apparel', icon: '✦' },
-  { label: 'Makeup', href: '/collections/desk', icon: '✦' },
-  { label: 'Phụ kiện mỹ phẩm', href: '/collections/coffee', icon: '✦' },
+  { label: 'Skincare', href: '/collections/skincare', icon: '✦' },
+  { label: 'Makeup', href: '/collections/makeup', icon: '✦' },
+  { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien', icon: '✦' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {

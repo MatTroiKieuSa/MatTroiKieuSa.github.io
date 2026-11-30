@@ -20,14 +20,14 @@ export const SITE = {
 export const ANNOUNCEMENT = {
   text: 'Black Friday .....',
   linkLabel: 'Shop new arrivals →',
-  linkHref: '/collections/apparel',
+  linkHref: '/collections/skincare',
 } as const;
 
 export const HEADER = {
   navLinks: [
-    { label: 'Apparel', href: '/collections/apparel' },
-    { label: 'Desk', href: '/collections/desk' },
-    { label: 'Coffee', href: '/collections/coffee' },
+    { label: 'Skincare', href: '/collections/skincare' },
+    { label: 'Makeup', href: '/collections/makeup' },
+    { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
   ],
   aria: {
     search: 'Search',
@@ -51,9 +51,9 @@ export const FOOTER = {
     {
       title: 'Shop',
       links: [
-        { label: 'Apparel', href: '/collections/apparel' },
-        { label: 'Desk & setup', href: '/collections/desk' },
-        { label: 'Coffee', href: '/collections/coffee' },
+        { label: 'Skincare', href: '/collections/skincare' },
+        { label: 'Makeup', href: '/collections/makeup' },
+        { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
       ],
     },
     {
@@ -109,9 +109,9 @@ export const NAV_DRAWER = {
   ariaClose: 'Close menu',
   home: { label: 'Home', href: '/' },
   collections: [
-    { label: 'Apparel', href: '/collections/apparel' },
-    { label: 'Desk & setup', href: '/collections/desk' },
-    { label: 'Coffee', href: '/collections/coffee' },
+    { label: 'Skincare', href: '/collections/skincare' },
+    { label: 'Makeup', href: '/collections/makeup' },
+    { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
   ],
   pages: [
     { label: 'About', href: '/about' },
