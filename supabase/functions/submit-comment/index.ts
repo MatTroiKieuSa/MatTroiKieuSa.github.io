@@ -16,8 +16,11 @@ Deno.serve(async (req) => {
     if (content.length > 1000) return error('Bình luận tối đa 1000 ký tự', 400);
 
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    const valid = await verifyTurnstile(turnstile_token, ip);
-    if (!valid) return error('CAPTCHA không hợp lệ', 403);
+    const captcha = await verifyTurnstile(turnstile_token);
+    if (!captcha.success) {
+      const detail = captcha.codes.length ? ` (${captcha.codes.join(', ')})` : '';
+      return error('CAPTCHA không hợp lệ' + detail, 403);
+    }
 
     const ipHash = await hashString(ip);
     const allowed = await checkRateLimit(`comment:${ipHash}`, 20, 1440);

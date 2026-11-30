@@ -1,9 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { verifyTurnstile } from '../_shared/turnstile.ts';
+import { checkRateLimit } from '../_shared/ratelimit.ts';
 import { corsHeaders } from '../_shared/cors.ts';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_BUCKETS = ['user-uploads'];
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -11,17 +12,19 @@ Deno.serve(async (req) => {
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
-    const turnstileToken = formData.get('turnstile_token') as string | null;
     const bucket = (formData.get('bucket') as string) || 'user-uploads';
 
-    if (!turnstileToken) return error('CAPTCHA required', 400);
     if (!file) return error('No file provided', 400);
+    if (!ALLOWED_BUCKETS.includes(bucket)) return error('Bucket không hợp lệ', 400);
     if (!ALLOWED_TYPES.includes(file.type)) return error('Chỉ hỗ trợ JPG, PNG, WebP', 400);
     if (file.size > MAX_SIZE) return error('Ảnh tối đa 5MB', 400);
 
+    // Không dùng Turnstile ở đây: token chỉ dùng được 1 lần và đã dành cho submit-review.
+    // Thay vào đó giới hạn số ảnh upload theo IP.
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    const valid = await verifyTurnstile(turnstileToken, ip);
-    if (!valid) return error('CAPTCHA không hợp lệ', 403);
+    const ipHash = await hashString(ip);
+    const allowed = await checkRateLimit(`upload:${ipHash}`, 30, 60);
+    if (!allowed) return error('Bạn đã upload quá nhiều ảnh. Vui lòng thử lại sau.', 429);
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -51,4 +54,10 @@ function error(message: string, status: number) {
   return new Response(JSON.stringify({ error: message }), {
     status, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+async function hashString(s: string): Promise<string> {
+  const data = new TextEncoder().encode(s);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
 }

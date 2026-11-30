@@ -20,8 +20,11 @@ Deno.serve(async (req) => {
 
     // Verify Turnstile
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    const valid = await verifyTurnstile(turnstile_token, ip);
-    if (!valid) return error('CAPTCHA không hợp lệ', 403);
+    const captcha = await verifyTurnstile(turnstile_token);
+    if (!captcha.success) {
+      const detail = captcha.codes.length ? ` (${captcha.codes.join(', ')})` : '';
+      return error('CAPTCHA không hợp lệ' + detail, 403);
+    }
 
     // Rate limit: 3 reviews per IP per day
     const ipHash = await hashString(ip);

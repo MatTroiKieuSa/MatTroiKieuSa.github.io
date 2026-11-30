@@ -190,8 +190,8 @@ export const FAVORITES_PAGE = {
 
 export const NOT_FOUND = {
   meta: { title: 'Page not found — njX Shop' },
-  title: 'Nothing here.',
-  text: 'This page moved, sold out, or never existed. The good stuff is one click away.',
+  title: 'Chưa có gì.',
+  text: 'Hiện danh mục này chưa có sản phẩm.',
   ctaPrimary: { label: 'Back to the store', href: '/' },
   ctaSecondary: { label: 'Get coffee instead', href: '/collections/coffee' },
 } as const;

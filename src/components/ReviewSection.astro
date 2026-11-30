@@ -64,11 +64,11 @@
     <span class="inline-block animate-spin text-3xl">🌸</span>
     <p class="mt-3 text-[14px] text-muted">Đang tải đánh giá...</p>
   </div>
-  <div class="mt-6 text-center">
-    <button data-review-more class="hidden rounded-full border-2 border-pink px-8 py-2.5 text-[14px] font-semibold text-pink transition hover:bg-pink hover:text-white">
-      Xem thêm đánh giá
-    </button>
-  </div>
+  <nav data-review-pagination class="mt-6 hidden items-center justify-center gap-2" aria-label="Phân trang đánh giá">
+    <button data-review-prev class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line text-[15px] font-bold text-muted transition hover:border-pink hover:text-pink disabled:cursor-not-allowed disabled:opacity-40" aria-label="Trang trước">‹</button>
+    <div data-review-pages class="flex flex-wrap items-center justify-center gap-1"></div>
+    <button data-review-next class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-line text-[15px] font-bold text-muted transition hover:border-pink hover:text-pink disabled:cursor-not-allowed disabled:opacity-40" aria-label="Trang sau">›</button>
+  </nav>
 
   <!-- ── Write Review Modal (anonymous) ── -->
   <div data-review-modal class="fixed inset-0 z-[70] hidden items-center justify-center p-4">
@@ -150,11 +150,15 @@
   let currentSort = 'newest';
   let allReviews: any[] = [];
   let turnstileToken: string | null = null;
+  let turnstileWidgetId: string | null = null;
 
   const reviewList = section.querySelector<HTMLElement>('[data-review-list]')!;
   const reviewEmpty = section.querySelector<HTMLElement>('[data-review-empty]')!;
   const reviewLoading = section.querySelector<HTMLElement>('[data-review-loading]')!;
-  const moreBtn = section.querySelector<HTMLButtonElement>('[data-review-more]')!;
+  const pagination = section.querySelector<HTMLElement>('[data-review-pagination]')!;
+  const prevBtn = section.querySelector<HTMLButtonElement>('[data-review-prev]')!;
+  const nextBtn = section.querySelector<HTMLButtonElement>('[data-review-next]')!;
+  const pagesWrap = section.querySelector<HTMLElement>('[data-review-pages]')!;
   const modal = section.querySelector<HTMLElement>('[data-review-modal]')!;
   const form = section.querySelector<HTMLFormElement>('[data-review-form]')!;
   const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-review]')!;
@@ -187,12 +191,19 @@
   // ── Turnstile ──
   function renderTurnstile() {
     const container = modal.querySelector<HTMLElement>('[data-turnstile-container]')!;
-    if (container.children.length > 0) return;
-    if (!(window as any).turnstile) {
+    const ts = (window as any).turnstile;
+    if (!ts) {
       setTimeout(renderTurnstile, 500);
       return;
     }
-    (window as any).turnstile.render(container, {
+    if (turnstileWidgetId !== null) {
+      // Widget đã render trước đó: reset để lấy token mới (token cũ có thể đã dùng/hết hạn)
+      turnstileToken = null;
+      submitBtn.disabled = true;
+      ts.reset(turnstileWidgetId);
+      return;
+    }
+    turnstileWidgetId = ts.render(container, {
       sitekey: TURNSTILE_SITE_KEY,
       callback: (token: string) => {
         turnstileToken = token;
@@ -202,7 +213,22 @@
         turnstileToken = null;
         submitBtn.disabled = true;
       },
+      'error-callback': () => {
+        turnstileToken = null;
+        submitBtn.disabled = true;
+      },
+      'timeout-callback': () => {
+        turnstileToken = null;
+        submitBtn.disabled = true;
+      },
     });
+  }
+
+  function resetTurnstile() {
+    turnstileToken = null;
+    submitBtn.disabled = true;
+    const ts = (window as any).turnstile;
+    if (ts && turnstileWidgetId !== null) ts.reset(turnstileWidgetId);
   }
 
   // ── Star picker ──
@@ -314,6 +340,7 @@
       form.reset();
       selectedRating = 0;
       selectedFiles = [];
+      turnstileToken = null;
       renderPreviews();
       updateStars();
       charCount.textContent = '0';
@@ -322,8 +349,10 @@
       msg.classList.remove('hidden');
       msg.textContent = '❌ ' + (err.message || 'Không thể gửi đánh giá');
       msg.className = 'text-center text-[13px] text-pink';
+      // Token Turnstile chỉ dùng 1 lần — reset để lấy token mới cho lần gửi sau
+      resetTurnstile();
     }
-    submitBtn.disabled = false;
+    submitBtn.disabled = !turnstileToken;
     submitBtn.textContent = 'Gửi đánh giá';
   });
 
@@ -351,7 +380,6 @@
     }
 
     allReviews = data || [];
-    currentPage = 0;
     renderSummary();
     renderPage();
   }
@@ -383,11 +411,13 @@
   }
 
   function renderPage() {
-    const end = (currentPage + 1) * PER_PAGE;
-    const visible = allReviews.slice(0, end);
+    const totalPages = Math.max(1, Math.ceil(allReviews.length / PER_PAGE));
+    currentPage = Math.min(Math.max(currentPage, 0), totalPages - 1);
+
+    const start = currentPage * PER_PAGE;
+    const visible = allReviews.slice(start, start + PER_PAGE);
 
     reviewEmpty.classList.toggle('hidden', allReviews.length > 0);
-    moreBtn.classList.toggle('hidden', end >= allReviews.length);
 
     reviewList.innerHTML = visible.map(reviewCard).join('');
 
@@ -406,6 +436,51 @@
         document.body.appendChild(lb);
       });
     });
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages: number) {
+    const show = allReviews.length > PER_PAGE;
+    pagination.classList.toggle('hidden', !show);
+    pagination.classList.toggle('flex', show);
+    if (!show) return;
+
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = currentPage >= totalPages - 1;
+
+    // Cửa sổ trang: 1 … 4 5 6 … 20
+    const items: (number | '…')[] = [];
+    for (let p = 0; p < totalPages; p++) {
+      if (p === 0 || p === totalPages - 1 || Math.abs(p - currentPage) <= 1) {
+        items.push(p);
+      } else if (items[items.length - 1] !== '…') {
+        items.push('…');
+      }
+    }
+
+    pagesWrap.innerHTML = items.map((p) => {
+      if (p === '…') return '<span class="px-1 text-[13px] text-muted">…</span>';
+      const active = p === currentPage;
+      return `<button data-review-page="${p}" aria-current="${active ? 'page' : 'false'}" class="h-9 min-w-9 rounded-full border-2 px-2 text-[13px] font-semibold transition ${
+        active ? 'border-pink bg-pink text-white' : 'border-line hover:border-pink'
+      }">${p + 1}</button>`;
+    }).join('');
+
+    pagesWrap.querySelectorAll<HTMLElement>('[data-review-page]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = Number(btn.dataset.reviewPage);
+        if (p === currentPage) return;
+        currentPage = p;
+        renderPage();
+        scrollToList();
+      });
+    });
+  }
+
+  function scrollToList() {
+    const y = reviewList.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: y, behavior: 'smooth' });
   }
 
   function escapeHtml(s: string) {
@@ -487,6 +562,7 @@
         b.classList.toggle('text-white', isActive);
         b.classList.toggle('border-line', !isActive);
       });
+      currentPage = 0;
       loadReviews();
     });
   });
@@ -494,11 +570,24 @@
   // Sort
   section.querySelector<HTMLSelectElement>('[data-review-sort]')?.addEventListener('change', (e) => {
     currentSort = (e.target as HTMLSelectElement).value;
+    currentPage = 0;
     loadReviews();
   });
 
-  // Load more
-  moreBtn.addEventListener('click', () => { currentPage++; renderPage(); });
+  // Pagination
+  prevBtn.addEventListener('click', () => {
+    if (currentPage === 0) return;
+    currentPage--;
+    renderPage();
+    scrollToList();
+  });
+  nextBtn.addEventListener('click', () => {
+    const totalPages = Math.max(1, Math.ceil(allReviews.length / PER_PAGE));
+    if (currentPage >= totalPages - 1) return;
+    currentPage++;
+    renderPage();
+    scrollToList();
+  });
 
   // ── Init ──
   loadReviews();
