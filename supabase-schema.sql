@@ -109,7 +109,7 @@ create table if not exists public.products (
   condition text not null default 'new' check (condition in ('new', 'like_new', 'display', 'used')),
   is_featured boolean default false,
   is_bestseller boolean default false,
-  status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
+  status text not null default 'published' check (status in ('draft', 'published', 'archived')),
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );

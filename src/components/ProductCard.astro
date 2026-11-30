@@ -10,7 +10,7 @@ interface Props {
 const { product, badge } = Astro.props;
 const condition = getProductCondition(product.condition);
 const img = product.images[0];
-const onSale = !!product.compareAtPrice?.amount;
+const onSale = !!product.compareAtPrice?.amount && product.compareAtPrice.amount !== product.price.amount;
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 
 const cartLine = JSON.stringify({

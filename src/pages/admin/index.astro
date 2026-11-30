@@ -140,15 +140,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         </div>
         <form data-product-form class="space-y-4">
           <input type="hidden" name="id" />
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="text-[13px] font-semibold">Tên sản phẩm *</label>
-              <input name="title" required class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
-            </div>
-            <div>
-              <label class="text-[13px] font-semibold">Handle (slug) *</label>
-              <input name="handle" required pattern="[a-z0-9-]+" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="ten-san-pham" />
-            </div>
+          <div>
+            <label class="text-[13px] font-semibold">Tên sản phẩm *</label>
+            <input name="title" required class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" />
           </div>
           <div>
             <label class="text-[13px] font-semibold">Mô tả</label>
@@ -171,11 +165,19 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-[13px] font-semibold">Danh mục</label>
-              <input name="category_handles" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="apparel, desk (cách nhau bằng dấu phẩy)" />
+              <select name="category_handles" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+                <option value="apparel">Skincare</option>
+                <option value="desk">Makeup</option>
+                <option value="coffee">Phụ kiện mỹ phẩm</option>
+              </select>
             </div>
             <div>
-              <label class="text-[13px] font-semibold">Tags</label>
-              <input name="tags" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink" placeholder="cotton, sale (cách nhau bằng dấu phẩy)" />
+              <label class="text-[13px] font-semibold">Quốc gia</label>
+              <select name="tags" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+                <option value="han-quoc">Hàn Quốc</option>
+                <option value="trung-quoc">Trung Quốc</option>
+                <option value="viet-nam">Việt Nam</option>
+              </select>
             </div>
           </div>
           <div class="flex gap-4">
@@ -186,21 +188,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               <input type="checkbox" name="is_bestseller" class="accent-pink" /> Best Seller
             </label>
           </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="text-[13px] font-semibold">Trạng thái</label>
-              <select name="status" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
-                <option value="draft">Nháp</option>
-                <option value="published">Xuất bản</option>
-                <option value="archived">Lưu trữ</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[13px] font-semibold">Tình trạng sản phẩm</label>
-              <select name="condition" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
-                {PRODUCT_CONDITIONS.map((c) => <option value={c.value}>{c.label}</option>)}
-              </select>
-            </div>
+          <div>
+            <label class="text-[13px] font-semibold">Tình trạng sản phẩm</label>
+            <select name="condition" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
+              {PRODUCT_CONDITIONS.map((c) => <option value={c.value}>{c.label}</option>)}
+            </select>
           </div>
           <div>
             <label class="text-[13px] font-semibold">Ảnh sản phẩm</label>
@@ -388,7 +380,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         const search = (document.querySelector<HTMLInputElement>('[data-product-search]')?.value || '').toLowerCase();
         const filter = (document.querySelector<HTMLSelectElement>('[data-product-filter]')?.value) || 'all';
         let list = allProducts;
-        if (search) list = list.filter(p => p.title.toLowerCase().includes(search) || p.handle.includes(search));
+        if (search) list = list.filter(p => p.title.toLowerCase().includes(search));
         if (filter !== 'all') list = list.filter(p => p.status === filter);
 
         const container = document.querySelector<HTMLElement>('[data-product-list]')!;
@@ -405,7 +397,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               ${img ? `<img src="${img}" class="h-16 w-16 rounded-xl object-cover shrink-0 bg-pink-soft" />` : '<div class="h-16 w-16 rounded-xl bg-pink-soft shrink-0 flex items-center justify-center text-2xl">📷</div>'}
               <div class="flex-1 min-w-0">
                 <p class="text-[15px] font-semibold truncate">${escapeHtml(p.title)}</p>
-                <p class="text-[13px] text-muted flex items-center gap-2 flex-wrap">${escapeHtml(p.handle)} · ${Number(p.price).toLocaleString('vi-VN')}đ <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cond.badgeClass}">${cond.label}</span></p>
+                <p class="text-[13px] text-muted flex items-center gap-2 flex-wrap">${Number(p.price).toLocaleString('vi-VN')}đ <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cond.badgeClass}">${cond.label}</span></p>
               </div>
               <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
               <button data-edit-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Sửa">✏️</button>
@@ -432,16 +424,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         if (product) {
           (productForm.elements.namedItem('id') as HTMLInputElement).value = product.id;
           (productForm.elements.namedItem('title') as HTMLInputElement).value = product.title;
-          (productForm.elements.namedItem('handle') as HTMLInputElement).value = product.handle;
           (productForm.elements.namedItem('description') as HTMLTextAreaElement).value = product.description || '';
           (productForm.elements.namedItem('price') as HTMLInputElement).value = product.price;
           (productForm.elements.namedItem('compare_at_price') as HTMLInputElement).value = product.compare_at_price || '';
           (productForm.elements.namedItem('stock_quantity') as HTMLInputElement).value = product.stock_quantity || 0;
-          (productForm.elements.namedItem('category_handles') as HTMLInputElement).value = (product.category_handles || []).join(', ');
-          (productForm.elements.namedItem('tags') as HTMLInputElement).value = (product.tags || []).join(', ');
+          (productForm.elements.namedItem('category_handles') as HTMLSelectElement).value = (product.category_handles || [])[0] || 'apparel';
+          (productForm.elements.namedItem('tags') as HTMLSelectElement).value = (product.tags || [])[0] || 'han-quoc';
           (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked = product.is_featured;
           (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked = product.is_bestseller;
-          (productForm.elements.namedItem('status') as HTMLSelectElement).value = product.status;
           (productForm.elements.namedItem('condition') as HTMLSelectElement).value = product.condition || 'new';
           productImages = product.images || [];
         } else {
@@ -514,18 +504,20 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         const fd = new FormData(productForm);
         const id = fd.get('id') as string;
 
+        const title = fd.get('title') as string;
+        const handle = title.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `sp-${Date.now()}`;
         const row = {
-          title: fd.get('title'),
-          handle: fd.get('handle'),
+          title,
+          handle,
           description: fd.get('description'),
           price: Number(fd.get('price')),
           compare_at_price: fd.get('compare_at_price') ? Number(fd.get('compare_at_price')) : null,
           stock_quantity: Number(fd.get('stock_quantity')) || 0,
-          category_handles: (fd.get('category_handles') as string).split(',').map(s => s.trim()).filter(Boolean),
-          tags: (fd.get('tags') as string).split(',').map(s => s.trim()).filter(Boolean),
+          category_handles: [fd.get('category_handles') as string],
+          tags: [fd.get('tags') as string],
           is_featured: (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked,
           is_bestseller: (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked,
-          status: fd.get('status'),
+          status: 'published',
           condition: fd.get('condition') || 'new',
           images: productImages,
           updated_at: new Date().toISOString(),

@@ -31,7 +31,7 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
             {[
               { icon: '/icons/skincare.png', label: 'Skincare', href: '/collections/apparel' },
               { icon: '/icons/makeup.png', label: 'Makeup', href: '/collections/desk' },
-              { icon: '/icons/tool.png', label: 'Phụ kiện làm đẹp', href: '/collections/apparel' },
+              { icon: '/icons/tool.png', label: 'Phụ kiện mỹ phẩm', href: '/collections/coffee' },
             ].map((c) => (
               <a href={local(c.href)} class="flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition hover:bg-pink-soft group">
                 <span class="flex items-center gap-2">
@@ -146,9 +146,9 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
     </div>
     <div class="grid gap-5 sm:grid-cols-3">
       {[
-        { icon: '🇰🇷', title: 'Mỹ phẩm Hàn', desc: 'Skincare, makeup chính hãng Hàn Quốc', href: '/collections/apparel' },
-        { icon: '🇨🇳', title: 'Hàng Trung', desc: 'Sản phẩm chất lượng, giá tốt từ Trung Quốc', href: '/collections/desk' },
-        { icon: '🏷️', title: 'Mỹ phẩm thanh lý', desc: 'Săn deal hot, giảm giá sốc mỗi ngày', href: '/collections/coffee' },
+        { icon: '✨', title: 'Skincare', desc: 'Chăm sóc da chính hãng, dưỡng da mỗi ngày', href: '/collections/apparel' },
+        { icon: '💄', title: 'Makeup', desc: 'Trang điểm xinh xắn, tỏa sáng mỗi ngày', href: '/collections/desk' },
+        { icon: '💍', title: 'Phụ kiện mỹ phẩm', desc: 'Phụ kiện làm đẹp, dụng cụ tiện ích', href: '/collections/coffee' },
       ].map((c) => (
         <a href={local(c.href)} class="group block">
           <div class="overflow-hidden rounded-2xl bg-cream border border-line transition group-hover:border-pink/50 group-hover:shadow-lg group-hover:shadow-pink/10 card-dreamy">
