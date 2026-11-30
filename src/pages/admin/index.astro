@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Admin Dashboard — Mặt Trời Kiêu Sa</title>
+    <title>Admin Dashboard - Mặt Trời Kiêu Sa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,6 +29,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           </a>
           <a href="#products" data-nav="products" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
             🛍️ Sản phẩm
+          </a>
+          <a href="#orders" data-nav="orders" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
+            📦 Đơn hàng
           </a>
           <a href="#categories" data-nav="categories" class="flex items-center gap-3 rounded-xl px-4 py-2.5 text-[14px] font-medium transition hover:bg-pink-soft">
             🏷️ Danh mục
@@ -67,6 +70,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               <p data-stat-categories class="mt-1 text-2xl font-bold text-pink">—</p>
             </div>
             <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <p class="text-[13px] text-muted">Đơn chờ duyệt</p>
+              <p data-stat-orders class="mt-1 text-2xl font-bold text-pink">—</p>
+            </div>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
               <p class="text-[13px] text-muted">Đánh giá chờ duyệt</p>
               <p data-stat-pending-reviews class="mt-1 text-2xl font-bold text-yellow">—</p>
             </div>
@@ -79,7 +86,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             </div>
             <div class="flex items-center gap-3">
               <span data-rebuild-msg class="hidden text-[13px]"></span>
-              <button data-rebuild class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">Rebuild</button>
+              <button data-rebuild class="rounded-full bg-pink px-5 py-2.5 text-[14px] font-bold text-white hover:bg-pink-deep transition disabled:opacity-50">Nhớ ấn nút này</button>
             </div>
           </div>
         </div>
@@ -103,6 +110,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           <div data-product-empty class="hidden rounded-2xl border-2 border-dashed border-pink-light py-12 text-center">
             <p class="text-muted">Chưa có sản phẩm nào.</p>
           </div>
+        </div>
+
+        <!-- Orders -->
+        <div data-page="orders" class="hidden">
+          <h1 class="font-display text-2xl font-bold text-rose mb-6">📦 Đơn hàng</h1>
+          <div class="flex gap-2 mb-6 flex-wrap">
+            <button data-order-tab="pending" class="rounded-full border-2 border-pink bg-pink text-white px-4 py-2 text-[13px] font-semibold">⏳ Chờ duyệt</button>
+            <button data-order-tab="approved" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">✅ Đã duyệt</button>
+            <button data-order-tab="cancelled" class="rounded-full border-2 border-line px-4 py-2 text-[13px] font-semibold hover:border-pink">❌ Đã hủy</button>
+          </div>
+          <div data-order-admin-list class="space-y-3"></div>
+          <div data-order-admin-empty class="hidden py-12 text-center text-muted">Không có đơn hàng nào.</div>
         </div>
 
         <!-- Categories -->
@@ -334,6 +353,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
         if (page === 'dashboard') loadDashboard();
         if (page === 'products') loadProducts();
+        if (page === 'orders') loadOrders('pending');
         if (page === 'categories') loadCategories();
         if (page === 'reviews') loadReviews('pending');
       }
@@ -355,15 +375,22 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         return d.innerHTML;
       }
 
+      // Escape cho giá trị nằm trong attribute (escapeHtml không escape dấu nháy)
+      function escapeAttr(s: string) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
       // ── Dashboard ──
       async function loadDashboard() {
-        const [p, c, r, posts] = await Promise.all([
+        const [p, c, o, r] = await Promise.all([
           supabase.from('products').select('*', { count: 'exact', head: true }),
           supabase.from('categories').select('*', { count: 'exact', head: true }),
+          supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
           supabase.from('shop_reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
         ]);
         document.querySelector('[data-stat-products]')!.textContent = String(p.count || 0);
         document.querySelector('[data-stat-categories]')!.textContent = String(c.count || 0);
+        document.querySelector('[data-stat-orders]')!.textContent = String(o.count || 0);
         document.querySelector('[data-stat-pending-reviews]')!.textContent = String(r.count || 0);
       }
 
@@ -538,6 +565,83 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           closeProductModal();
           loadProducts();
           triggerRebuild(true);
+        }
+      });
+
+      // ── Orders ──
+      let orderTab = 'pending';
+
+      async function loadOrders(tab: string) {
+        orderTab = tab;
+        document.querySelectorAll<HTMLElement>('[data-order-tab]').forEach(b => {
+          const active = b.dataset.orderTab === tab;
+          b.classList.toggle('border-pink', active);
+          b.classList.toggle('bg-pink', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('border-line', !active);
+        });
+
+        const { data } = await supabase.from('orders').select('*').eq('status', tab).order('created_at', { ascending: false });
+        const container = document.querySelector<HTMLElement>('[data-order-admin-list]')!;
+        const empty = document.querySelector<HTMLElement>('[data-order-admin-empty]')!;
+        empty.classList.toggle('hidden', (data?.length || 0) > 0);
+
+        container.innerHTML = (data || []).map((o: any) => {
+          const date = new Date(o.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const items = Array.isArray(o.items) ? o.items : [];
+          const total = Number(o.total || 0).toLocaleString('vi-VN');
+          return `
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-5">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div class="min-w-0">
+                  <p class="text-[15px] font-semibold">${escapeHtml(o.customer_name)} · <a href="tel:${escapeAttr(o.phone)}" class="text-pink hover:underline">${escapeHtml(o.phone)}</a></p>
+                  <p class="mt-0.5 text-[12px] text-muted">#${String(o.id).slice(0, 8)} · ${date}</p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                  ${tab === 'pending' ? `
+                    <button data-order-action="approved" data-oid="${o.id}" class="rounded-full bg-green-100 px-3 py-1.5 text-[12px] font-semibold text-green-700 hover:bg-green-200">✅ Duyệt đơn</button>
+                    <button data-order-action="cancelled" data-oid="${o.id}" class="rounded-full bg-red-100 px-3 py-1.5 text-[12px] font-semibold text-red-700 hover:bg-red-200">❌ Hủy</button>
+                  ` : `
+                    <button data-order-action="pending" data-oid="${o.id}" class="rounded-full bg-gray-100 px-3 py-1.5 text-[12px] font-semibold text-gray-600 hover:bg-gray-200">↩️ Chờ duyệt</button>
+                  `}
+                  <button data-order-delete="${o.id}" class="rounded-full p-1.5 text-muted hover:text-pink" title="Xóa">🗑️</button>
+                </div>
+              </div>
+              <p class="mt-2 text-[14px] text-muted">📍 ${escapeHtml(o.address)}</p>
+              ${o.note ? `<p class="mt-1 text-[13px] text-muted">📝 ${escapeHtml(o.note)}</p>` : ''}
+              <div class="mt-3 divide-y divide-line rounded-xl border border-line">
+                ${items.map((it: any) => `
+                  <div class="flex items-center gap-3 px-3 py-2 text-[13px]">
+                    ${it.image ? `<img src="${escapeAttr(it.image)}" alt="" class="h-10 w-10 rounded-lg object-cover shrink-0 bg-pink-soft" />` : ''}
+                    <span class="flex-1 min-w-0 truncate">${escapeHtml(it.title || '')}${it.variantTitle ? ` · ${escapeHtml(it.variantTitle)}` : ''} × ${Number(it.quantity) || 0}</span>
+                    <span class="shrink-0 font-semibold">${(Number(it.price || 0) * (Number(it.quantity) || 0)).toLocaleString('vi-VN')}đ</span>
+                  </div>
+                `).join('') || '<p class="px-3 py-2 text-[13px] text-muted">Không có sản phẩm</p>'}
+              </div>
+              <div class="mt-3 flex items-center justify-between text-[14px]">
+                <span class="text-muted">Tổng cộng</span>
+                <span class="text-[16px] font-bold text-pink">${total}đ</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll<HTMLElement>('[data-order-tab]').forEach(b => {
+        b.addEventListener('click', () => loadOrders(b.dataset.orderTab!));
+      });
+
+      document.querySelector('[data-order-admin-list]')?.addEventListener('click', async (e) => {
+        const actionBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-order-action]');
+        if (actionBtn) {
+          await supabase.from('orders').update({ status: actionBtn.dataset.orderAction, updated_at: new Date().toISOString() }).eq('id', actionBtn.dataset.oid);
+          loadOrders(orderTab);
+          return;
+        }
+        const delBtn = (e.target as HTMLElement).closest<HTMLElement>('[data-order-delete]');
+        if (delBtn && confirm('Xóa đơn hàng này?')) {
+          await supabase.from('orders').delete().eq('id', delBtn.dataset.orderDelete);
+          loadOrders(orderTab);
         }
       });
 

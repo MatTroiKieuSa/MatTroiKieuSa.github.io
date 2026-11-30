@@ -131,6 +131,39 @@ create policy "Admin can delete products" on public.products
   for delete using (public.is_admin());
 
 -- ════════════════════════════════════════════════════════════
+-- 3B. ORDERS (đơn hàng — khách gửi, admin duyệt)
+-- ════════════════════════════════════════════════════════════
+
+create table if not exists public.orders (
+  id uuid default gen_random_uuid() primary key,
+  customer_name text not null,
+  phone text not null,
+  address text not null,
+  note text default '',
+  items jsonb not null default '[]',
+  total numeric not null default 0,
+  currency text not null default 'VND',
+  status text not null default 'pending' check (status in ('pending', 'approved', 'cancelled')),
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+
+create index if not exists idx_orders_status on public.orders(status, created_at desc);
+
+alter table public.orders enable row level security;
+
+-- Khách có thể tạo đơn ở trạng thái chờ duyệt
+create policy "Anyone can create pending orders" on public.orders
+  for insert with check (status = 'pending');
+-- Chỉ admin đọc/sửa/xóa đơn
+create policy "Admin can read orders" on public.orders
+  for select using (public.is_admin());
+create policy "Admin can update orders" on public.orders
+  for update using (public.is_admin());
+create policy "Admin can delete orders" on public.orders
+  for delete using (public.is_admin());
+
+-- ════════════════════════════════════════════════════════════
 -- 4. STORE CONTENT (key-value for homepage sections)
 -- ════════════════════════════════════════════════════════════
 

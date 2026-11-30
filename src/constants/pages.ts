@@ -35,7 +35,7 @@ export const HOME = {
 } as const;
 
 export const COLLECTION = {
-  metaSuffix: ` — ${SITE.name === 'Mặt Trời Kiêu Sa' ? 'njX Shop' : SITE.name}`,
+  metaSuffix: ` - ${SITE.name === 'Mặt Trời Kiêu Sa' ? 'njX Shop' : SITE.name}`,
   allTag: 'All',
   sortLabel: 'Sort',
   sortOptions: [
