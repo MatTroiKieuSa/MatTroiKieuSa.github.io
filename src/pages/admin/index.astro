@@ -185,10 +185,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <div>
               <label class="text-[13px] font-semibold">Danh mục</label>
               <select name="category_handles" class="mt-1 w-full rounded-xl border-2 border-line px-4 py-2.5 text-[14px] outline-none focus:border-pink">
-                <option value="skincare">Skincare</option>
-                <option value="makeup">Makeup</option>
-                <option value="phu-kien">Phụ kiện mỹ phẩm</option>
-                <option value="china-products">Hàng Trung</option>
+                <option value="my-pham">Mỹ phẩm</option>
+                <option value="gau-bong">Gấu bông</option>
+                <option value="thanh-ly">Thanh lý</option>
+                <option value="chinese-products">Hàng Trung</option>
               </select>
             </div>
             <div>
@@ -456,7 +456,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           (productForm.elements.namedItem('price') as HTMLInputElement).value = product.price;
           (productForm.elements.namedItem('compare_at_price') as HTMLInputElement).value = product.compare_at_price || '';
           (productForm.elements.namedItem('stock_quantity') as HTMLInputElement).value = product.stock_quantity || 0;
-          (productForm.elements.namedItem('category_handles') as HTMLSelectElement).value = (product.category_handles || [])[0] || 'skincare';
+          (productForm.elements.namedItem('category_handles') as HTMLSelectElement).value = (product.category_handles || [])[0] || 'my-pham';
           (productForm.elements.namedItem('tags') as HTMLSelectElement).value = (product.tags || [])[0] || 'han-quoc';
           (productForm.elements.namedItem('is_featured') as HTMLInputElement).checked = product.is_featured;
           (productForm.elements.namedItem('is_bestseller') as HTMLInputElement).checked = product.is_bestseller;

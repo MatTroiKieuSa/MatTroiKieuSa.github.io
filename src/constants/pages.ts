@@ -11,8 +11,8 @@ export const HOME = {
   hero: {
     title: 'Good gear for long builds.',
     text: 'Heavyweight tees, walnut desk goods and coffee roasted the week it ships. Small-batch things for the hours nobody sees.',
-    ctaPrimary: { label: 'Skincare', href: '/collections/skincare' },
-    ctaSecondary: { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
+    ctaPrimary: { label: 'Mỹ phẩm', href: '/collections/my-pham' },
+    ctaSecondary: { label: 'Thanh lý', href: '/collections/thanh-ly' },
     note: 'Ships worldwide from one small warehouse. 30-day returns, no forms.',
     image: { src: '/products/hero.jpg', alt: 'Walnut desk setup with laptop and coffee' },
   },
@@ -187,7 +187,7 @@ export const NOT_FOUND = {
   title: 'Chưa có gì.',
   text: 'Hiện danh mục này chưa có sản phẩm.',
   ctaPrimary: { label: 'Back to the store', href: '/' },
-  ctaSecondary: { label: 'Xem Skincare', href: '/collections/skincare' },
+  ctaSecondary: { label: 'Xem mỹ phẩm', href: '/collections/my-pham' },
 } as const;
 
 export const PRIVACY = {

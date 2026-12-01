@@ -18,6 +18,11 @@ const onSale = !!product.compareAtPrice?.amount && product.compareAtPrice.amount
 const condition = getProductCondition(product.condition);
 const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
 
+const collections = await commerce.listCollections();
+const collectionTitle = (handle: string) => collections.find((c) => c.handle === handle)?.title ?? handle;
+const primaryCollection = product.collectionHandles[0];
+const primaryCollectionTitle = collectionTitle(primaryCollection);
+
 const related = (await commerce.listProducts({ collection: product.collectionHandles[0], limit: 5 }))
   .filter((p) => p.handle !== product.handle)
   .slice(0, 4);
@@ -38,7 +43,7 @@ const imagesJson = JSON.stringify(images);
   <nav class="mx-auto max-w-6xl px-5 pt-6 text-[13px] text-muted">
     <a href={local('/')} class="hover:text-ink">{T.breadcrumbHome}</a>
     <span class="mx-1.5">/</span>
-    <a href={local(`/collections/${product.collectionHandles[0]}`)} class="capitalize hover:text-ink">{product.collectionHandles[0]}</a>
+    <a href={local(`/collections/${primaryCollection}`)} class="hover:text-ink">{primaryCollectionTitle}</a>
     <span class="mx-1.5">/</span>
     <span class="text-ink">{product.title}</span>
   </nav>

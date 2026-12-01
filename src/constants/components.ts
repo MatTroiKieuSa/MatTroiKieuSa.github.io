@@ -20,14 +20,14 @@ export const SITE = {
 export const ANNOUNCEMENT = {
   text: 'Black Friday .....',
   linkLabel: 'Shop new arrivals →',
-  linkHref: '/collections/skincare',
+  linkHref: '/collections/my-pham',
 } as const;
 
 export const HEADER = {
   navLinks: [
-    { label: 'Skincare', href: '/collections/skincare' },
-    { label: 'Makeup', href: '/collections/makeup' },
-    { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
+    { label: 'Mỹ phẩm', href: '/collections/my-pham' },
+    { label: 'Gấu bông', href: '/collections/gau-bong' },
+    { label: 'Thanh lý', href: '/collections/thanh-ly' },
   ],
   aria: {
     search: 'Search',
@@ -51,9 +51,9 @@ export const FOOTER = {
     {
       title: 'Shop',
       links: [
-        { label: 'Skincare', href: '/collections/skincare' },
-        { label: 'Makeup', href: '/collections/makeup' },
-        { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
+        { label: 'Mỹ phẩm', href: '/collections/my-pham' },
+        { label: 'Gấu bông', href: '/collections/gau-bong' },
+        { label: 'Thanh lý', href: '/collections/thanh-ly' },
       ],
     },
     {
@@ -109,9 +109,9 @@ export const NAV_DRAWER = {
   ariaClose: 'Close menu',
   home: { label: 'Home', href: '/' },
   collections: [
-    { label: 'Skincare', href: '/collections/skincare' },
-    { label: 'Makeup', href: '/collections/makeup' },
-    { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien' },
+    { label: 'Mỹ phẩm', href: '/collections/my-pham' },
+    { label: 'Gấu bông', href: '/collections/gau-bong' },
+    { label: 'Thanh lý', href: '/collections/thanh-ly' },
   ],
   pages: [
     { label: 'About', href: '/about' },

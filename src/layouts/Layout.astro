@@ -9,7 +9,7 @@ interface Props {
 
 const {
   title = 'Mặt Trời Kiêu Sa - Mỹ phẩm chính hãng',
-  description = 'Cửa hàng mỹ phẩm chính hãng, skincare, makeup, chăm sóc cá nhân. Giao hàng toàn quốc.',
+  description = 'Cửa hàng mỹ phẩm chính hãng, mỹ phẩm, gấu bông, chăm sóc cá nhân. Giao hàng toàn quốc.',
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -17,10 +17,10 @@ const local = (url: string) => /^(?:[a-z][a-z+.-]*:|#|\/\/)/i.test(url) ? url : 
 
 const navLinks = [
   { label: 'Trang chủ', href: '/', icon: '♡' },
-  { label: 'Skincare', href: '/collections/skincare', icon: '✦' },
-  { label: 'Makeup', href: '/collections/makeup', icon: '✦' },
-  { label: 'Phụ kiện mỹ phẩm', href: '/collections/phu-kien', icon: '✦' },
-  { label: 'Hàng Trung', href: '/collections/china-products', icon: '✦' },
+  { label: 'Mỹ phẩm', href: '/collections/my-pham', icon: '✦' },
+  { label: 'Gấu bông', href: '/collections/gau-bong', icon: '✦' },
+  { label: 'Thanh lý', href: '/collections/thanh-ly', icon: '✦' },
+  { label: 'Hàng Trung', href: '/collections/chinese-products', icon: '✦' },
   { label: 'Tra cứu đơn', href: '/tra-cuu-don', icon: '✦' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
