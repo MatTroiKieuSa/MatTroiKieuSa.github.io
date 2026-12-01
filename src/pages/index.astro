@@ -29,8 +29,8 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
           </div>
           <nav class="space-y-0.5">
             {[
-              { icon: '/icons/skincare.png', label: 'Mỹ phẩm', href: '/collections/my-pham' },
-              { icon: '/icons/makeup.png', label: 'Gấu bông', href: '/collections/gau-bong' },
+              { icon: '/icons/makeup.png', label: 'Mỹ phẩm', href: '/collections/my-pham' },
+              { icon: '/icons/teddy-bear.png', label: 'Gấu bông', href: '/collections/gau-bong' },
               { icon: '/icons/tool.png', label: 'Thanh lý', href: '/collections/thanh-ly' },
             ].map((c) => (
               <a href={local(c.href)} class="flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] transition hover:bg-pink-soft group">
@@ -143,8 +143,8 @@ const badges = ['Best Seller', 'Hot 🔥', 'Sale', 'New ✨', 'Best Seller', 'Ho
     </div>
     <div class="grid gap-5 sm:grid-cols-3">
       {[
-        { icon: '/icons/skincare.png', title: 'Mỹ phẩm', desc: 'Chăm sóc da chính hãng, dưỡng da mỗi ngày', href: '/collections/my-pham' },
-        { icon: '/icons/makeup.png', title: 'Gấu bông', desc: 'Gấu bông đa dạng, đáng yêu', href: '/collections/gau-bong' },
+        { icon: '/icons/makeup.png', title: 'Mỹ phẩm', desc: 'Chăm sóc da chính hãng, dưỡng da mỗi ngày', href: '/collections/my-pham' },
+        { icon: '/icons/teddy-bear.png', title: 'Gấu bông', desc: 'Gấu bông đa dạng, đáng yêu', href: '/collections/gau-bong' },
         { icon: '/icons/tool.png', title: 'Thanh lý', desc: 'Hàng thanh lý', href: '/collections/thanh-ly' },
       ].map((c) => (
         <a href={local(c.href)} class="group block">
