@@ -50,13 +50,47 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
       </aside>
 
       <!-- Mobile header -->
-      <div class="md:hidden fixed top-0 inset-x-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-3">
-        <span class="font-display text-lg font-bold text-pink flex items-center gap-2"><img src={base + 'icons/cat-with-pink-bow.png'} alt="" class="h-16 w-16 object-contain" /> Admin</span>
-        <button data-mobile-nav class="rounded-full p-2 hover:bg-pink-soft">☰</button>
+      <div class="md:hidden fixed top-0 inset-x-0 z-40 border-b border-line bg-white shadow-sm">
+        <div class="flex items-center justify-between px-4 py-2.5">
+          <span class="flex items-center gap-2 font-display text-lg font-bold text-pink">
+            <img src={base + 'icons/cat-with-pink-bow.png'} alt="" class="h-10 w-10 object-contain" /> Admin
+          </span>
+          <button
+            data-mobile-nav
+            type="button"
+            aria-expanded="false"
+            aria-controls="admin-mobile-menu"
+            aria-label="Mở menu"
+            class="flex h-12 w-12 items-center justify-center rounded-full border-2 border-pink-light bg-pink-soft text-[24px] leading-none text-pink transition active:scale-95 active:bg-pink active:text-white"
+          >☰</button>
+        </div>
+        <div id="admin-mobile-menu" class="hidden border-t border-line bg-white px-4 pb-4 pt-2">
+          <nav class="space-y-1">
+            <a href="#dashboard" data-nav="dashboard" class="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-pink-soft bg-pink text-white">
+              📊 Dashboard
+            </a>
+            <a href="#products" data-nav="products" class="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-pink-soft">
+              🛍️ Sản phẩm
+            </a>
+            <a href="#orders" data-nav="orders" class="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-pink-soft">
+              📦 Đơn hàng
+            </a>
+            <a href="#categories" data-nav="categories" class="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-pink-soft">
+              🏷️ Danh mục
+            </a>
+            <a href="#reviews" data-nav="reviews" class="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium transition hover:bg-pink-soft">
+              ⭐ Đánh giá
+            </a>
+          </nav>
+          <div class="mt-3 flex items-center justify-between border-t border-line pt-3">
+            <a href={base} class="rounded-full px-3 py-2 text-[13px] text-muted hover:text-pink">← Về trang chủ</a>
+            <button data-logout type="button" class="rounded-full px-3 py-2 text-[13px] text-muted hover:text-pink">Đăng xuất</button>
+          </div>
+        </div>
       </div>
 
       <!-- Main content area -->
-      <main class="flex-1 p-6 md:p-8 mt-14 md:mt-0 overflow-y-auto">
+      <main class="flex-1 p-6 md:p-8 mt-[68px] md:mt-0 overflow-y-auto">
         <!-- Dashboard -->
         <div data-page="dashboard">
           <h1 class="font-display text-2xl font-bold text-rose mb-6">📊 Trang chính</h1>
@@ -336,10 +370,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         loadDashboard();
       }
 
-      document.querySelector('[data-logout]')?.addEventListener('click', async () => {
-        await supabase.auth.signOut();
-        window.location.href = base + 'admin/login';
-      });
+      document.querySelectorAll('[data-logout]').forEach((el) =>
+        el.addEventListener('click', async () => {
+          await supabase.auth.signOut();
+          window.location.href = base + 'admin/login';
+        }),
+      );
 
       // ── Navigation ──
       function showPage(page: string) {
@@ -364,7 +400,40 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           e.preventDefault();
           showPage(el.dataset.nav!);
           window.location.hash = el.dataset.nav!;
+          closeMobileNav();
         });
+      });
+
+      // ── Mobile nav (nút 3 gạch) ──
+      const mobileNavBtn = document.querySelector<HTMLButtonElement>('[data-mobile-nav]');
+      const mobileMenu = document.getElementById('admin-mobile-menu');
+
+      function closeMobileNav() {
+        mobileMenu?.classList.add('hidden');
+        if (!mobileNavBtn) return;
+        mobileNavBtn.setAttribute('aria-expanded', 'false');
+        mobileNavBtn.setAttribute('aria-label', 'Mở menu');
+        mobileNavBtn.textContent = '☰';
+      }
+
+      mobileNavBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!mobileMenu) return;
+        const willOpen = mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden', !willOpen);
+        mobileNavBtn.setAttribute('aria-expanded', String(willOpen));
+        mobileNavBtn.setAttribute('aria-label', willOpen ? 'Đóng menu' : 'Mở menu');
+        mobileNavBtn.textContent = willOpen ? '✕' : '☰';
+      });
+
+      // Đóng menu khi bấm ra ngoài hoặc nhấn Escape
+      document.addEventListener('click', (e) => {
+        if (!mobileMenu || mobileMenu.classList.contains('hidden')) return;
+        const target = e.target as Node;
+        if (!mobileMenu.contains(target) && !mobileNavBtn?.contains(target)) closeMobileNav();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMobileNav();
       });
 
       // Load from hash
@@ -626,7 +695,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
               ${tab === 'approved' ? `
                 <form data-tracking-form data-oid="${o.id}" class="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-pink-soft px-3 py-2.5">
                   <span class="shrink-0 text-[13px] font-semibold text-pink">🚚 Mã vận đơn</span>
-                  <input data-tracking-input value="${escapeAttr(o.tracking_code || '')}" maxlength="60" placeholder="Nhập mã vận đơn khi bắt đầu giao..." class="min-w-0 flex-1 rounded-lg border-2 border-line bg-white px-3 py-1.5 text-[13px] outline-none focus:border-pink" />
+                  <input data-tracking-input value="${escapeAttr(o.tracking_code || '')}" maxlength="60" placeholder="Nhập mã vận đơn" class="min-w-0 flex-1 rounded-lg border-2 border-line bg-white px-3 py-1.5 text-[13px] outline-none focus:border-pink" />
                   <button type="submit" class="rounded-full bg-pink px-4 py-1.5 text-[12px] font-semibold text-white hover:bg-pink-deep">Lưu</button>
                   <span data-tracking-msg class="text-[12px] font-semibold text-green-600"></span>
                 </form>
