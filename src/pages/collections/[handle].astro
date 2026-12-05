@@ -30,9 +30,17 @@ const countries = [
       </div>
     ) : (
       <div data-catalog>
-        <div class="flex items-center justify-between pt-5 md:pt-6 pb-6">
-          <h1 class="font-display text-[clamp(28px,4.5vw,44px)] font-bold text-rose">{collection.title}</h1>
-          <p class="text-[13px] text-muted" data-count>{products.length} sản phẩm</p>
+        <div class="flex items-center justify-between pt-5 md:pt-6 pb-6 flex-wrap gap-3">
+          <div class="flex items-baseline gap-3">
+            <h1 class="font-display text-[clamp(28px,4.5vw,44px)] font-bold text-rose">{collection.title}</h1>
+            <p class="text-[13px] text-muted" data-count>{products.length} sản phẩm</p>
+          </div>
+          <label class="flex items-center gap-2 text-[13px] text-muted">
+            {T.sortLabel}
+            <select data-sort class="rounded-md border border-line bg-paper px-3 py-2 text-[14px] text-ink">
+              {T.sortOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </label>
         </div>
         <div class="flex flex-col lg:flex-row gap-6">
         <!-- Sidebar Filter -->
@@ -98,14 +106,6 @@ const countries = [
 
         <!-- Products -->
         <div class="flex-1 min-w-0">
-          <div class="mb-4 flex items-center justify-end">
-            <label class="flex items-center gap-2 text-[13px] text-muted">
-              {T.sortLabel}
-              <select data-sort class="rounded-md border border-line bg-paper px-3 py-2 text-[14px] text-ink">
-                {T.sortOptions.map((o) => <option value={o.value}>{o.label}</option>)}
-              </select>
-            </label>
-          </div>
           <div class="grid grid-cols-2 gap-x-5 gap-y-5 md:grid-cols-3" data-grid>
             {products.map((p, i) => (
               <div data-card data-tags={p.tags.join(',')} data-price={p.price.amount} data-title={p.title} data-index={i}>
