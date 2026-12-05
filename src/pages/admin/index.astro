@@ -490,15 +490,29 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
           const statusColors: Record<string, string> = { published: 'bg-green-100 text-green-700', draft: 'bg-yellow/20 text-yellow-700', archived: 'bg-gray-100 text-gray-600' };
           const statusLabels: Record<string, string> = { published: 'Xuất bản', draft: 'Nháp', archived: 'Lưu trữ' };
           return `
-            <div class="flex items-center gap-4 rounded-2xl border-2 border-pink-light bg-white p-4 hover:border-pink/50 transition">
-              ${img ? `<img src="${img}" class="h-16 w-16 rounded-xl object-cover shrink-0 bg-pink-soft" />` : '<div class="h-16 w-16 rounded-xl bg-pink-soft shrink-0 flex items-center justify-center text-2xl">📷</div>'}
-              <div class="flex-1 min-w-0">
-                <p class="text-[15px] font-semibold truncate">${escapeHtml(p.title)}</p>
-                <p class="text-[13px] text-muted flex items-center gap-2 flex-wrap">${Number(p.price).toLocaleString('vi-VN')}đ <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cond.badgeClass}">${cond.label}</span></p>
+            <div class="rounded-2xl border-2 border-pink-light bg-white p-4 hover:border-pink/50 transition">
+              <div class="flex items-start gap-3 sm:items-center sm:gap-4">
+                ${img ? `<img src="${img}" class="h-16 w-16 rounded-xl object-cover shrink-0 bg-pink-soft" />` : '<div class="h-16 w-16 rounded-xl bg-pink-soft shrink-0 flex items-center justify-center text-2xl">📷</div>'}
+                <div class="flex-1 min-w-0">
+                  <p class="text-[15px] font-semibold leading-snug break-words sm:truncate">${escapeHtml(p.title)}</p>
+                  <div class="mt-1 flex flex-wrap items-center gap-2">
+                    <span class="text-[13px] font-semibold text-pink">${Number(p.price).toLocaleString('vi-VN')}đ</span>
+                    <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${cond.badgeClass}">${cond.label}</span>
+                  </div>
+                </div>
+                <span class="hidden shrink-0 rounded-full px-3 py-1 text-[11px] font-bold sm:inline-flex ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
+                <div class="hidden shrink-0 items-center gap-1 sm:flex">
+                  <button data-edit-product="${p.id}" class="rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Sửa">✏️</button>
+                  <button data-delete-product="${p.id}" class="rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Xóa">🗑️</button>
+                </div>
               </div>
-              <span class="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
-              <button data-edit-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Sửa">✏️</button>
-              <button data-delete-product="${p.id}" class="shrink-0 rounded-full p-2 text-muted hover:bg-pink-soft hover:text-pink" title="Xóa">🗑️</button>
+              <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 sm:hidden">
+                <span class="rounded-full px-3 py-1 text-[11px] font-bold ${statusColors[p.status] || ''}">${statusLabels[p.status] || p.status}</span>
+                <div class="flex items-center gap-2">
+                  <button data-edit-product="${p.id}" class="rounded-full border border-line px-3 py-1.5 text-[12px] font-semibold text-muted hover:border-pink hover:text-pink">✏️ Sửa</button>
+                  <button data-delete-product="${p.id}" class="rounded-full border border-line px-3 py-1.5 text-[12px] font-semibold text-muted hover:border-pink hover:text-pink">🗑️</button>
+                </div>
+              </div>
             </div>
           `;
         }).join('');
