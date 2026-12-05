@@ -144,6 +144,7 @@ create table if not exists public.orders (
   total numeric not null default 0,
   currency text not null default 'VND',
   status text not null default 'pending' check (status in ('pending', 'approved', 'cancelled')),
+  tracking_code text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
@@ -163,9 +164,9 @@ create policy "Admin can update orders" on public.orders
 create policy "Admin can delete orders" on public.orders
   for delete using (public.is_admin());
 
--- Tra cứu đơn công khai: yêu cầu mã có dấu #, chỉ trả về id/status/created_at/total
+-- Tra cứu đơn công khai: yêu cầu mã có dấu #, chỉ trả về id/status/created_at/total/tracking_code
 create or replace function public.lookup_order(code text)
-returns table (id uuid, status text, created_at timestamptz, total numeric)
+returns table (id uuid, status text, created_at timestamptz, total numeric, tracking_code text)
 language plpgsql
 security definer
 set search_path = public
@@ -182,7 +183,7 @@ begin
     return;
   end if;
   return query
-    select o.id, o.status, o.created_at, o.total
+    select o.id, o.status, o.created_at, o.total, o.tracking_code
     from public.orders o
     where o.id::text like clean || '%'
     order by o.created_at desc

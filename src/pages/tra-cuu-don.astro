@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout
-  title="Tra cứu đơn hàng — Mặt Trời Kiêu Sa"
+  title="Tra cứu đơn hàng - Mặt Trời Kiêu Sa"
   description="Nhập mã đơn hàng để xem tình trạng đơn của bạn."
 >
   <section class="mx-auto max-w-2xl px-5 pb-10 pt-6 sm:pb-16 sm:pt-12">
@@ -114,6 +114,7 @@ import Layout from '../layouts/Layout.astro';
           minute: '2-digit',
         });
         const total = Number(order.total || 0).toLocaleString('vi-VN');
+        const tracking = order.tracking_code ? String(order.tracking_code) : '';
 
         result.innerHTML = `
           <p class="text-[13px] text-muted">Mã đơn</p>
@@ -126,6 +127,12 @@ import Layout from '../layouts/Layout.astro';
             } ${escapeHtml(s.label)}
           </div>
           <p class="mt-4 text-[13px] text-muted">Đặt lúc ${date} · Tổng ${total}đ</p>
+          ${tracking ? `
+            <div class="mt-4 rounded-xl border-2 border-pink-light bg-pink-soft px-4 py-3 text-left">
+              <p class="text-[12px] text-muted">Mã vận đơn</p>
+              <p class="mt-0.5 select-all font-mono text-[15px] font-bold text-ink">${escapeHtml(tracking)}</p>
+            </div>
+          ` : ''}
         `;
         result.classList.remove('hidden');
       } catch (err) {
