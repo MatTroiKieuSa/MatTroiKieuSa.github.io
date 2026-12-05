@@ -697,8 +697,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                 ${items.map((it: any) => `
                   <div class="flex items-center gap-3 px-3 py-2 text-[13px]">
                     ${it.image ? `<img src="${escapeAttr(it.image)}" alt="" class="h-10 w-10 rounded-lg object-cover shrink-0 bg-pink-soft" />` : ''}
-                    <span class="flex-1 min-w-0 truncate">${escapeHtml(it.title || '')}${it.variantTitle ? ` · ${escapeHtml(it.variantTitle)}` : ''} × ${Number(it.quantity) || 0}</span>
-                    <span class="shrink-0 font-semibold">${(Number(it.price || 0) * (Number(it.quantity) || 0)).toLocaleString('vi-VN')}đ</span>
+                    <span class="flex-1 min-w-0">${escapeHtml(it.title || '')}${it.variantTitle ? ` · ${escapeHtml(it.variantTitle)}` : ''} × ${Number(it.quantity) || 0}</span>
                   </div>
                 `).join('') || '<p class="px-3 py-2 text-[13px] text-muted">Không có sản phẩm</p>'}
               </div>
